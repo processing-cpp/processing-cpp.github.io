@@ -465,6 +465,10 @@ TEXT = {
                                           if k == "scheme" else "Under the hood it's compiled to a native program, but everything about writing it looks and feels like any other Processing mode.")),
         ('<a href="/downloads">Using your own editor instead? →</a>',
          '<a href="/whats-new">Coming from Java? →</a>' if k in ("lua", "scheme") else '<a href="/downloads#crate">Using your own editor instead? →</a>'),
+        # the other modes open an empty editor
+        ("<p>You'll see a new sketch with an empty <code>setup()</code> and <code>draw()</code>. This is where you'll write your code.</p>",
+         "<p>You'll see a blank editor, just like Java mode. This is where you'll write your sketch.</p>"),
+        ("New sketch in C++ Mode", "Blank C++ Mode editor"),
         ("built-in <code>mouseX</code> and <code>mouseY</code> variables",
          "built-in <code>mouseX</code> and <code>mouseY</code> variables" if k == "lua"
          else "built-in <code>mouse-x</code> and <code>mouse-y</code> variables" if k == "scheme"
@@ -493,7 +497,8 @@ FILES_NOTE = {
 
 # The C++ site's copy for these has no Lua or Rust version
 DROP = {k: ["downloads/cmake-setup.html", "downloads/plugandplay-setup.html", "editor", "error", "assets/errors.yml",
-            "assets/logo_sketch.html", "assets/logo_sketch.js", "assets/logo_sketch.wasm"] for k in KEYS}
+            "assets/logo_sketch.html", "assets/logo_sketch.js", "assets/logo_sketch.wasm",
+            "assets/screenshot11.png", "assets/screenshot12.png", "assets/screenshot13.png"] for k in KEYS}
 # the editor is the mode's own (mode_sites/editor.html), not the C++ one: the
 # sketch runs on the mode's engine built for the web, from its compile server
 EDITOR = {
