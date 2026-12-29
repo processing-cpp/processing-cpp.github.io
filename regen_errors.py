@@ -48,7 +48,8 @@ def esc(s):
 
 
 def build_sidebar(errors, active_code=""):
-    s = '<div class="err-sidebar-title">Compiler Errors</div>'
+    title = "Errors" if any(e.get("type") == "Runtime Error" for e in errors) else "Compiler Errors"
+    s = f'<div class="err-sidebar-title">{title}</div>'
     for e in errors:
         active = " active" if e["code"] == active_code else ""
         s += f'<a href="{e["code"]}.html" class="{active.strip()}">{e["code"]} &middot; {esc(e["title"])}</a>'
@@ -70,6 +71,8 @@ def render_page(e, errors, depth=1):
 
     notes_html = f'<h2>Notes</h2><p>{esc(e["notes"])}</p>' if e.get("notes") else ""
 
+    message_html = f'<h2>What the console says</h2><div class="code-block">{esc(e["message"])}</div>' if e.get("message") else ""
+
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -87,7 +90,7 @@ def render_page(e, errors, depth=1):
   </div>
   <div class="content">
     <h1>{e["code"]}: {esc(e["title"])}</h1>
-    <span class="err-code">{esc(e.get("type", "Compiler Error"))}</span>
+    <span class="err-code">{esc(e.get("type", "Compiler Error"))}</span>{message_html}
     <h2>What it means</h2>
     <p>{esc(e["summary"])}</p>
     <h2>How to fix it</h2>

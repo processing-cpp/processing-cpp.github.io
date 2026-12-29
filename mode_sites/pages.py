@@ -29,7 +29,9 @@ fn draw() {
     background(20);
     ellipse(mouse_x(), mouse_y(), 40.0, 40.0);
 }""",
-    "scheme": """(define (setup)
+    "scheme": """(import (processing))
+
+(define (setup)
   (size 640 360))
 
 (define (draw)
@@ -446,7 +448,7 @@ CONTENT = {k: {"tutorials/index.html": TUTORIALS[k], "downloads/index.html": DOW
 
 ENGINE = {"lua": "a small native runner (the same drawing engine as Rust Mode)",
           "rust": "Rust's compiler against a prebuilt engine",
-          "scheme": "Python with the same engine as C++ Mode"}
+          "scheme": "Python with the libprocessing engine"}
 
 TEXT = {
     k: [
@@ -459,7 +461,7 @@ TEXT = {
          f'More about installing: see <a href="/downloads#{k}-mode" style="border-bottom:1px solid #ddd;">Installing C++ Mode</a> on the Downloads page.'),
         ("That's a complete sketch. Under the hood it's compiling to real C++ and running natively, but everything about writing it looks and feels like any other Processing mode.",
          "That's a complete sketch. " + ("It runs on a native runner, so it starts right away, and everything about writing it looks and feels like any other Processing mode."
-                                          if k == "lua" else "Under the hood it runs as Python on the same engine as C++ Mode, but everything about writing it looks and feels like any other Processing mode."
+                                          if k == "lua" else "Under the hood it runs as Python and draws on your graphics card, but everything about writing it looks and feels like any other Processing mode."
                                           if k == "scheme" else "Under the hood it's compiled to a native program, but everything about writing it looks and feels like any other Processing mode.")),
         ('<a href="/downloads">Using your own editor instead? →</a>',
          '<a href="/whats-new">Coming from Java? →</a>' if k in ("lua", "scheme") else '<a href="/downloads#crate">Using your own editor instead? →</a>'),
@@ -475,16 +477,22 @@ TEXT = {
         ("Download the headers", "Get the source" if k == "lua" else "Get the standalone pack" if k == "scheme" else "Use the crate"),
         ("Install C++ Mode straight from the Processing IDE's Contribution Manager. No separate download needed.",
          "Download one zip, unzip it into your sketchbook's modes folder, and restart Processing."),
+        ('href="/downloads#cpp-mode">See how', f'href="/downloads#{k}-mode">See how'),
         # about
         ("The window, the event loop, the OpenGL context, all of it is taken care of.",
          "The window, the event loop, the drawing engine, all of it is taken care of."),
-        ('<a href="https://github.com/processing-cpp/processing.cpp" style="border-bottom:1px solid #ddd;">GitHub</a>',
+        ('<a href="https://github.com/processing-cpp/processing-cpp" style="border-bottom:1px solid #ddd;">GitHub</a>',
          f'<a href="{REPO[k]}" style="border-bottom:1px solid #ddd;">GitHub</a>'),
     ] for k in KEYS
 }
 
+# goes above the tabs of an example with several files
+FILES_NOTE = {
+    "scheme": '<p>Scheme Mode 0.1.0 runs the first tab only. To run this one, paste the files into a single tab, in this order.</p>\n    ',
+}
+
 # The C++ site's copy for these has no Lua or Rust version
-DROP = {k: ["downloads/cmake-setup.html", "downloads/plugandplay-setup.html", "editor", "error"] for k in KEYS}
+DROP = {k: ["downloads/cmake-setup.html", "downloads/plugandplay-setup.html", "editor", "error", "assets/errors.yml"] for k in KEYS}
 # the editor is the mode's own (mode_sites/editor.html), not the C++ one: the
 # sketch runs on the mode's engine built for the web, from its compile server
 EDITOR = {

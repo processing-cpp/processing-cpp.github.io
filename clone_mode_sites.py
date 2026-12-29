@@ -4,8 +4,12 @@
 Same pages, same UI. Branding (name, colors, logo path, site URL) is swapped.
 Example pages are made from each mode's own translations in
 <site>/content/examples/<name>.<ext> (the code block is swapped, everything
-else is the C++ page). Reference pages come from <site>/content/reference.yml
-the same way. A page with no translation is left out.
+else is the C++ page). A sketch with several files is a folder instead,
+<site>/content/examples/<name>/, and its page gets a tab for each file.
+Reference pages come from <site>/content/reference.yml the same way, and the
+Errors section from <site>/content/errors.yml. A page with no translation is
+left out. Files in <site>/content/assets/ (screenshots, say) go over the ones
+copied from the C++ site's assets/.
 
 Run from the root of processing-cpp.github.io:
     python3 clone_mode_sites.py            # all three
@@ -70,7 +74,7 @@ COPY = {
     },
     "scheme": {
         HERO_OLD: "Scheme Mode brings that same idea to Scheme. You write sketches as plain s-expressions, "
-                  "and they run on the same native engine as C++ Mode.",
+                  "and they draw with libprocessing, on your graphics card.",
         ABOUT_HARD_OLD: "Scheme is a great first language, but it almost never comes with a way to draw. "
                         "Most courses stay in the terminal, and the fun part never shows up.",
         ABOUT_STEPS_OLD: "lists, recursion, lambdas, macros",
@@ -104,7 +108,11 @@ def modes_block(current):
       '#site-nav .mode-bar .nav-logo .nav-title-top{{color:#003f6b !important;}}' +
       '#site-nav .mode-bar .nav-logo .nav-title-bottom{{color:var(--mc) !important;}}' +
       'body.dark-mode #site-nav .mode-bar .nav-logo .nav-title-top{{color:#cdd6f4 !important;}}' +
-      '@media(max-width:800px){{.mode-bar{{gap:.6rem;}}.mode-bar .nav-logo:not(.current) .nav-title{{display:none;}}}}';
+      '@media(max-width:1000px){{.mode-bar{{gap:.6rem;}}.mode-bar .nav-logo:not(.current) .nav-title{{display:none;}}}}' +
+      '@media(max-width:600px){{#site-nav{{padding:0 .75rem !important;}}.mode-bar{{gap:.4rem;}}.mode-bar .nav-title{{display:none;}}' +
+      '#site-nav .hamburger{{margin-left:0;padding:4px 6px;}}' +
+      '#nav-dark-btn{{width:30px;padding:4px 7px !important;overflow:hidden;white-space:nowrap;flex-shrink:0;}}' +
+      '#search-wrap{{flex:1 1 0;min-width:0;margin-left:.5rem !important;}}#search-input{{width:100% !important;min-width:0;box-sizing:border-box;}}}}';
     document.head.appendChild(ms);
   }}
   {END}"""
@@ -198,12 +206,71 @@ def write_reference(src, dst, ref, m):
         pages[e["slug"] + ".html"] = rr.render_page(e, data["sidebar"], by)
     for name, text in pages.items():
         (out / name).write_text(rebrand(text, m))
+    write_search_index(data["entries"], dst)
+
+
+def write_search_index(entries, dst):
+    """What the search box looks through: the mode's own reference pages."""
+    import html as _html, json
+    index = []
+    for e in entries:
+        cat, _, subcat = e.get("cat_tag", "").partition(" / ")
+        desc = " ".join(e.get("description", "").split())
+        if len(desc) > 120:
+            desc = desc[:120].rsplit(" ", 1)[0].rstrip(",;:. ") + "..."
+        index.append({"slug": e["slug"], "name": e["name"], "cat": cat, "subcat": subcat,
+                      "desc": _html.escape(desc, quote=False), "url": f"/reference/{e['slug']}.html"})
+    (dst / "assets" / "search-index.json").write_text(json.dumps(index, ensure_ascii=False))
+
+
+def write_errors(src, dst, data_file, m):
+    """The Errors section, from the mode's own errors.yml."""
+    import importlib.util, yaml
+    spec = importlib.util.spec_from_file_location("regen_errors", src / "regen_errors.py")
+    er = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(er)
+    errors = sorted(yaml.safe_load(data_file.read_text()), key=lambda e: e["code"])
+    out = dst / "error"
+    out.mkdir(exist_ok=True)
+    pages = {"index.html": er.render_index(errors)}
+    for e in errors:
+        pages[e["code"] + ".html"] = er.render_page(e, errors)
+    for name, text in pages.items():
+        (out / name).write_text(rebrand(text, m))
+
+
+def read_files(folder, m):
+    """A sketch's files as (name, code), in the order Processing joins its tabs:
+    the main one (named like the folder) first, the others by name."""
+    files = sorted(folder.glob("*." + m["ext"]), key=lambda p: p.name)
+    main = [p for p in files if p.stem.lower().replace("_", "-") == folder.name]
+    if len(main) != 1:
+        sys.exit(f"{folder}: one file has to be named like the folder")
+    return [(p.name, p.read_text()) for p in main + [p for p in files if p not in main]]
+
+
+def swap_files(page, files, note=""):
+    """The example page of a sketch with several files, holding the mode's files."""
+    import html as _html
+    tabs = "".join(
+        f'<button type="button" class="file-tab" aria-pressed="{"false" if i else "true"}" onclick="showFile({i})">{name}</button>'
+        for i, (name, _) in enumerate(files))
+    panels = "\n    ".join(
+        f'<div class="file-panel{"" if i else " active"}"><h2 class="file-name">{name}</h2>\n'
+        f'    <div class="syntax-block">{_html.escape(code.rstrip() + chr(10), quote=False)}</div></div>'
+        for i, (name, code) in enumerate(files))
+    start = page.index('<div class="files">')
+    end = page.index("<script>function updateFiles", start)
+    return (page[:start] + note + f"""<div class="files">
+    <div class="file-tabs">{tabs}<button type="button" class="file-expand" onclick="toggleAllFiles()">Expand all</button></div>
+    {panels}
+    """ + page[end:])
 
 
 def swap_code(page, code):
     """The example page with its code block holding the mode's translation."""
     import html as _html
-    # a translation is one file, so it takes the place of every file of the C++ sketch
+    # one file here, even if the C++ sketch has more
     page = re.sub(r'<div class="files">.*?<!-- /files -->', '<div class="syntax-block"></div>', page, flags=re.S)
     start = page.index('<div class="syntax-block">') + len('<div class="syntax-block">')
     end = page.index("</div>\n  </div>\n</div>", start)
@@ -219,8 +286,14 @@ def readme(key):
     m = MODES[key]
     lines = [f"# Processing {m['name']} Mode website", "",
              f"Source for [{m['site'].replace('https://', '')}]({m['site']}).", "",
-             f"{m['name']} Mode is in active development. This site mirrors the C++ Mode site; "
-             "docs and examples are not written yet, so some links lead nowhere for now.", "",
+             "The pages are generated by `clone_mode_sites.py` in the "
+             "[C++ Mode site](https://github.com/processing-cpp/processing-cpp.github.io), so edits to them get "
+             "overwritten the next time it runs. What belongs to this site is in `content/`:", "",
+             f"- `content/examples/`: the examples in {m['name']}, one `.{m['ext']}` file each, or a folder for a sketch with several files",
+             "- `content/reference.yml`: the reference",
+             "- `content/errors.yml`: the Errors section",
+             "- `content/assets/`: pictures that replace the C++ site's", "",
+             f"{m['name']} Mode itself is at [{PAGES.REPO[key].replace('https://github.com/', '')}]({PAGES.REPO[key]}).", "",
              "Other modes:", ""]
     lines += [f"- [{mm['name']} Mode]({mm['site']})" for k, mm in MODES.items() if k != key]
     lines += ["", f"Maintained by [{AUTHOR}](https://github.com/{AUTHOR}).", ""]
@@ -261,7 +334,8 @@ def clone(key, src):
         out.parent.mkdir(parents=True, exist_ok=True)
         if len(rel.parts) == 2 and rel.parts[0] == "examples" and rel.name != "index.html" and rel.suffix == ".html":
             code_file = dst / "content" / "examples" / (rel.stem + "." + m["ext"])
-            if not code_file.exists():
+            files_dir = dst / "content" / "examples" / rel.stem
+            if not code_file.exists() and not files_dir.is_dir():
                 continue
         if path.suffix.lower() in TEXT_EXT:
             text = path.read_text(errors="surrogateescape")
@@ -282,14 +356,18 @@ def clone(key, src):
             if key in PAGES.DROP and rel.as_posix() == "assets/nav.js":
                 if key not in PAGES.EDITOR:
                     text = text.replace("      ${link('editor', 'Editor')}\n", "")
-                text = re.sub(r"\s*<a href=\"\$\{prefix\}error/index.html\"[^\n]*Errors</a>", "", text)
+                if not (dst / "content" / "errors.yml").exists():
+                    text = re.sub(r"\s*<a href=\"\$\{prefix\}error/index.html\"[^\n]*Errors</a>", "", text)
             text = rebrand(text, m)
             if START in text:
                 text = fix_modes(text, key)
             if rel.as_posix() == "assets/nav.js":
                 text = text.rstrip() + "\n" + dev_banner(m)
             if len(rel.parts) == 2 and rel.parts[0] == "examples" and rel.name != "index.html":
-                text = swap_code(text, code_file.read_text())
+                if files_dir.is_dir():
+                    text = swap_files(text, read_files(files_dir, m), PAGES.FILES_NOTE.get(key, ""))
+                else:
+                    text = swap_code(text, code_file.read_text())
             out.write_text(text, errors="surrogateescape")
         else:
             shutil.copy2(path, out)
@@ -298,6 +376,12 @@ def clone(key, src):
     ref = dst / "content" / "reference.yml"
     if ref.exists():
         write_reference(src, dst, ref, m)
+    errors = dst / "content" / "errors.yml"
+    if errors.exists():
+        write_errors(src, dst, errors, m)
+    own = dst / "content" / "assets"
+    if own.is_dir():
+        shutil.copytree(own, dst / "assets", dirs_exist_ok=True)
     # the code highlighter for the mode's own language
     hl = src / "mode_sites" / f"{key}mode.js"
     if hl.exists():

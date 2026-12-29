@@ -46,7 +46,11 @@
       '#site-nav .mode-bar .nav-logo .nav-title-top{color:#003f6b !important;}' +
       '#site-nav .mode-bar .nav-logo .nav-title-bottom{color:var(--mc) !important;}' +
       'body.dark-mode #site-nav .mode-bar .nav-logo .nav-title-top{color:#cdd6f4 !important;}' +
-      '@media(max-width:800px){.mode-bar{gap:.6rem;}.mode-bar .nav-logo:not(.current) .nav-title{display:none;}}';
+      '@media(max-width:1000px){.mode-bar{gap:.6rem;}.mode-bar .nav-logo:not(.current) .nav-title{display:none;}}' +
+      '@media(max-width:600px){#site-nav{padding:0 .75rem !important;}.mode-bar{gap:.4rem;}.mode-bar .nav-title{display:none;}' +
+      '#site-nav .hamburger{margin-left:0;padding:4px 6px;}' +
+      '#nav-dark-btn{width:30px;padding:4px 7px !important;overflow:hidden;white-space:nowrap;flex-shrink:0;}' +
+      '#search-wrap{flex:1 1 0;min-width:0;margin-left:.5rem !important;}#search-input{width:100% !important;min-width:0;box-sizing:border-box;}}';
     document.head.appendChild(ms);
   }
   /*modes-end*/
