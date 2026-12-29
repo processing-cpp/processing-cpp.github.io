@@ -294,6 +294,36 @@ def write_editor(key, src, dst):
     (dst / "editor" / "index.html").write_text(html)
 
 
+def own_hero(key, src, text):
+    """The home page's sketch editor, with the mode's own logo sketch and compile server."""
+    import json
+    code = (src / "mode_sites" / "logos" / f"{key}_logo.{MODES[key]['ext']}").read_text().rstrip()
+    for start, end, new in [
+            ("const HERO_API", ";", f"const HERO_API='{PAGES.EDITOR[key]['api']}'"),
+            ("const HERO_DEFAULT = ", "`;", "const HERO_DEFAULT = " + json.dumps(code, ensure_ascii=False).replace("</", "<\\/") + ";"),
+            ("function heroLaunch", "document.getElementById('hero-run-btn').addEventListener",
+             (src / "mode_sites" / "hero_run.js").read_text().replace("__KEY__", key) + "\n")]:
+        a = text.index(start)
+        b = text.index(end, a)
+        text = text[:a] + new + text[b + (2 if end == "`;" else 0):]
+    n = PAGES.EDITOR[key]["indent"]
+    return (text.replace("indentUnit: 2, tabSize: 2,", f"indentUnit: {n}, tabSize: {n},")
+                .replace("cm.replaceSelection('  ')", f"cm.replaceSelection('{' ' * n}')"))
+
+
+def write_logo(key, src, dst):
+    """The page that shows the mode's logo sketch, and the parts of the engine it needs."""
+    m = MODES[key]
+    html = (src / "mode_sites" / "logo_frame.html").read_text()
+    for a, b in [("__NAME__", m["name"]), ("__KEY__", key), ("__EXT__", m["ext"])]:
+        html = html.replace(a, b)
+    (dst / "assets" / "logo_sketch.html").write_text(html)
+    shutil.copy2(src / "mode_sites" / "logos" / f"{key}_logo.{m['ext']}", dst / "assets" / f"logo_sketch.{m['ext']}")
+    if key == "scheme":
+        for name in ("p5.min.js", "pweb.js", "scheme-web.js"):
+            shutil.copy2(src / "mode_sites" / "web" / name, dst / "assets" / name)
+
+
 def clone(key, src):
     m = MODES[key]
     dst = src.parent / f"processing-{key}.github.io"
@@ -328,11 +358,10 @@ def clone(key, src):
                 b = text.index("</div>\n<footer", a) if "</div>\n<footer" in text[a:] else text.index("<footer", a)
                 text = text[:a] + PAGES.CONTENT[key][rel.as_posix()] + "\n" + text[b:]
             if key in PAGES.DROP and rel.as_posix() == "index.html":
-                # the home page's live C++ sketch has no counterpart here; the
-                # Open Editor link stays when the mode has its own editor
+                # the live sketch and its code are the mode's own
                 if key not in PAGES.EDITOR:
                     text = re.sub(r'<a[^>]*href="[^"]*editor[^"]*"[^>]*>.*?</a>', "", text, flags=re.S)
-                text = text.replace("</head>", "<style>button[onclick=\"toggleHeroEditor()\"], #hero-sketch-run-btn { display: none !important; }</style>\n</head>", 1)
+                text = own_hero(key, src, text)
             if key in PAGES.DROP and rel.as_posix() == "assets/nav.js":
                 if key not in PAGES.EDITOR:
                     text = text.replace("      ${link('editor', 'Editor')}\n", "")
@@ -367,6 +396,7 @@ def clone(key, src):
         shutil.copy2(hl, dst / "assets" / f"cm-{key}mode.js")
     if key in PAGES.EDITOR:
         write_editor(key, src, dst)
+        write_logo(key, src, dst)
     (dst / "README.md").write_text(readme(key))
     print(f"{key}: {count} files -> {dst}")
 

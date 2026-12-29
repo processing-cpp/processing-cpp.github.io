@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<style>*{margin:0;padding:0;overflow:hidden}body{background:#fff}html,body,#box{width:100%;height:100%}canvas{display:block;width:100% !important;height:100% !important;object-fit:contain;outline:none}</style>
+</head><body>
+<div id="box"></div>
+<script src="pr-runtime.js"></script>
+<script>
+// Runs a sketch on __NAME__ Mode's own engine, scaled to fit. Opened as it is, it shows
+// the logo: logo_sketch.__EXT__, in a bigger window so it stays sharp (build_logos.py). Opened with #run, it
+// waits for the page to send it the sketch from the editor.
+const KIND = '__KEY__';
+const box = document.getElementById('box');
+function script(src) {
+  return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error(src)); document.head.appendChild(s); });
+}
+function file(url, as) {
+  return fetch(url).then(r => { if (!r.ok) throw new Error(url + ': ' + r.status); return as === 'text' ? r.text() : r.arrayBuffer(); });
+}
+function run(d) {
+  const error = m => { console.error(m); parent.postMessage({ type: 'sketch-error', text: String(m) }, '*'); };
+  if (KIND === 'scheme') {
+    SchemeWeb.run({ code: d.code, js: d.js, parent: box, print: console.log, error });
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.tabIndex = 0;
+  box.appendChild(canvas);
+  PRRuntime.start({ wasm: d.wasm, canvas, files: d.files || {}, args: d.args || [], emscripten: d.runner && window.createLuaRunner,
+                    print: console.log, printErr: console.warn, onError: error });
+}
+async function logo() {
+  if (KIND === 'scheme') {
+    for (const f of ['p5.min.js', 'pweb.js', 'scheme-web.js']) await script(f);
+    const [code, js] = await Promise.all([file('logo_sketch.scm', 'text'), file('logo_web.js', 'text')]);
+    run({ code, js });
+  } else if (KIND === 'lua') {
+    const [wasm, sketch] = await Promise.all([file('luamode-runner.wasm'), file('logo_web.lua', 'text'), script('luamode-runner.js')]);
+    run({ runner: true, wasm, files: { 'sketch.lua': sketch }, args: ['sketch.lua'] });
+  } else {
+    run({ wasm: await file('logo_sketch.wasm') });
+  }
+}
+window.addEventListener('message', async e => {
+  if (e.data === 'dark') document.body.style.background = '#1e1e2e';
+  if (e.data === 'light') document.body.style.background = '#fff';
+  if (e.source !== parent || !e.data || e.data.type !== 'run' || location.hash !== '#run') return;
+  try {
+    for (const text of e.data.scripts || []) await script(URL.createObjectURL(new Blob([text], { type: 'text/javascript' })));
+    run(e.data);
+  } catch (err) { parent.postMessage({ type: 'sketch-error', text: String(err.message || err) }, '*'); }
+});
+if (location.hash === '#run') parent.postMessage({ type: 'sketch-ready' }, '*');
+else logo().catch(e => console.error(e));
+</script>
+</body></html>

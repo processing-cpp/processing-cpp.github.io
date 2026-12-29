@@ -259,7 +259,7 @@
     on(window, 'blur', () => { focused = 0; });
 
     // ── frames ──────────────────────────────────────────────────────────
-    let img = null, lastFrame = -1e9, raf = 0;
+    let img = null, nextFrame = 0, raf = 0;
     function blit() {
       const w = ex.pr_width(), h = ex.pr_height();
       if (!w || !h) return;
@@ -287,8 +287,13 @@
       const looping = call('pr_looping');
       const redraw = call('pr_take_redraw');
       if (!looping && !redraw) return;
-      if (looping && now - lastFrame < 1000 / fps - 2) return;
-      lastFrame = now;
+      if (looping) {
+        // keep a schedule rather than the gap since the last frame: that gap is a whole
+        // number of screen refreshes, so 60 fps came out as 48 at 144 Hz and 37 at 75 Hz
+        if (now < nextFrame - 2) return;
+        const step = 1000 / fps;
+        nextFrame = (now - nextFrame > step ? now : nextFrame) + step;
+      }
       sendInput();
       call('pr_frame');
       if (stopped) return;

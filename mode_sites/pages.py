@@ -492,7 +492,8 @@ FILES_NOTE = {
 }
 
 # The C++ site's copy for these has no Lua or Rust version
-DROP = {k: ["downloads/cmake-setup.html", "downloads/plugandplay-setup.html", "editor", "error", "assets/errors.yml"] for k in KEYS}
+DROP = {k: ["downloads/cmake-setup.html", "downloads/plugandplay-setup.html", "editor", "error", "assets/errors.yml",
+            "assets/logo_sketch.html", "assets/logo_sketch.js", "assets/logo_sketch.wasm"] for k in KEYS}
 # the editor is the mode's own (mode_sites/editor.html), not the C++ one: the
 # sketch runs on the mode's engine built for the web, from its compile server
 EDITOR = {
