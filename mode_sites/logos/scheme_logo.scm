@@ -8,7 +8,8 @@
 (define start-time -1)  ; -1: start with the next frame
 
 (define (setup)
-  (size 600 700))
+  (size 600 700)
+  (background 255))
 
 (define (draw)
   (when (< start-time 0)

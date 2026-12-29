@@ -9,6 +9,7 @@ int startTime = -1;  // -1: start with the next frame
 
 void setup() {
   size(600, 700);
+  background(255);
 }
 
 void draw() {
@@ -65,7 +66,8 @@ void arcPoints(float r, float from, float to) {
 // spinning, and at (x, y) once it has landed. It goes by the clock, not by
 // counting frames, so it falls at the same speed on every screen.
 void fall(float x, float y, int turn) {
-  float t = (millis() - startTime - turn * 150) / 1333.0f;
+  int time = millis() - startTime - turn * 150;  // below 0 while it waits
+  float t = time / 1333.0f;
   t = constrain(t, 0, 1);
   float side = x < 0 ? -1 : 1;
   translate(x, y - 640 * (1 - bounce(t)));

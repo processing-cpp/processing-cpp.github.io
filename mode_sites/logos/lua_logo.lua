@@ -10,6 +10,7 @@ local startTime = -1  -- -1: start with the next frame
 
 function setup()
   size(600, 700)
+  background(255)
 end
 
 function draw()

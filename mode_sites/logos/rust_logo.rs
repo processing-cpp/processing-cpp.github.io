@@ -9,6 +9,7 @@ let mut start_time: f32 = -1.0; // -1: start with the next frame
 
 fn setup() {
     size(600, 700);
+    background(255);
 }
 
 fn draw() {
