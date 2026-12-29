@@ -128,13 +128,15 @@ class Ball {
  * Foundation Actionscript Animation: Making Things Move!
  */
 
-let balls = [
-  new Ball(100, 400, 20),
-  new Ball(700, 400, 80)
-];
+let balls;
 
 function setup() {
   createCanvas(640, 360);
+  // createVector() only works once the sketch has started
+  balls = [
+    new Ball(100, 400, 20),
+    new Ball(700, 400, 80)
+  ];
 }
 
 function draw() {

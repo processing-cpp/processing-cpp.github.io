@@ -77,9 +77,13 @@ let kernel = [[ v, v, v ],
 
 let img;
 
+function preload() {
+  img = loadImage("https://processing-cpp.github.io/assets/data/moon.jpg"); // Load the original image
+}
+
 function setup() {
   createCanvas(640, 360);
-  img = loadImage("https://processing-cpp.github.io/assets/data/moon.jpg"); // Load the original image
+  pixelDensity(1);
   noLoop();
 }
 
@@ -88,7 +92,8 @@ function draw() {
   img.loadPixels();
 
   // Create an opaque image of the same size as the original
-  let blurImg = createImage(img.width, img.height, RGB);
+  let blurImg = createImage(img.width, img.height);
+  blurImg.loadPixels();
 
   // Loop through every pixel in the image
   for (let y = 1; y < img.height - 1; y++) {     // Skip top and bottom edges
@@ -99,25 +104,29 @@ function draw() {
       for (let ky = -1; ky <= 1; ky++) {
         for (let kx = -1; kx <= 1; kx++) {
           // Calculate the adjacent pixel for this kernel point
-          let pos = (y + ky) * img.width + (x + kx);
+          let pos = 4 * ((y + ky) * img.width + (x + kx));
 
           // Process each channel separately, Red first.
-          let valRed = red(img.pixels[pos]);
+          let valRed = img.pixels[pos];
           // Multiply adjacent pixels based on the kernel values
           sumRed += kernel[ky + 1][kx + 1] * valRed;
 
           // Green
-          let valGreen = green(img.pixels[pos]);
+          let valGreen = img.pixels[pos + 1];
           sumGreen += kernel[ky + 1][kx + 1] * valGreen;
 
           // Blue
-          let valBlue = blue(img.pixels[pos]);
+          let valBlue = img.pixels[pos + 2];
           sumBlue += kernel[ky + 1][kx + 1] * valBlue;
         }
       }
       // For this pixel in the new image, set the output value
       // based on the sum from the kernel
-      blurImg.pixels[y * blurImg.width + x] = color(sumRed, sumGreen, sumBlue);
+      let i = 4 * (y * blurImg.width + x);
+      blurImg.pixels[i] = sumRed;
+      blurImg.pixels[i + 1] = sumGreen;
+      blurImg.pixels[i + 2] = sumBlue;
+      blurImg.pixels[i + 3] = 255;
     }
   }
   // State that there are changes to blurImg.pixels[]

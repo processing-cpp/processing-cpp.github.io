@@ -76,9 +76,13 @@
 
 let img;
 
+function preload() {
+  img = loadImage("https://processing-cpp.github.io/assets/data/moon.jpg"); // Load the original image
+}
+
 function setup() {
   createCanvas(640, 360);
-  img = loadImage("https://processing-cpp.github.io/assets/data/moon.jpg"); // Load the original image
+  pixelDensity(1);
   noLoop();
 }
 
@@ -88,12 +92,14 @@ function draw() {
 
   // Edge detection should be done on a grayscale image.
   //  Create a copy of the source image, and convert to gray.
-  let grayImg = img.copy();
+  let grayImg = img.get();
   grayImg.filter(GRAY);
   // grayImg.filter(BLUR);
 
   // Create an opaque image of the same size as the original
-  let edgeImg = createImage(grayImg.width, grayImg.height, RGB);
+  let edgeImg = createImage(grayImg.width, grayImg.height);
+  grayImg.loadPixels();
+  edgeImg.loadPixels();
 
   // Loop through every pixel in the image
   for (let y = 1; y < grayImg.height - 1; y++) {   // Skip top and bottom edges
@@ -105,17 +111,21 @@ function draw() {
       for (let ky = -1; ky <= 1; ky++) {
         for (let kx = -1; kx <= 1; kx++) {
           // Calculate the adjacent pixel for this kernel point
-          let pos = (y + ky) * grayImg.width + (x + kx);
+          let pos = 4 * ((y + ky) * grayImg.width + (x + kx));
 
           // Image is grayscale, red/green/blue are identical
-          let val = blue(grayImg.pixels[pos]);
+          let val = grayImg.pixels[pos + 2];
           // Multiply adjacent pixels based on the kernel values
           sum += kernel[ky + 1][kx + 1] * val;
         }
       }
       // For this pixel in the new image, set the output value
       // based on the sum from the kernel
-      edgeImg.pixels[y * edgeImg.width + x] = color(sum);
+      let i = 4 * (y * edgeImg.width + x);
+      edgeImg.pixels[i] = sum;
+      edgeImg.pixels[i + 1] = sum;
+      edgeImg.pixels[i + 2] = sum;
+      edgeImg.pixels[i + 3] = 255;
     }
   }
   // State that there are changes to edgeImg.pixels[]

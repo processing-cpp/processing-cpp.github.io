@@ -8,10 +8,14 @@
 
 let img;
 
+function preload() {
+  img = loadImage("moon-wide.jpg");
+}
+
 function setup() {
   createCanvas(640, 360);
+  pixelDensity(1);
   frameRate(30);
-  img = loadImage("moon-wide.jpg");
   img.loadPixels();
   // Only need to load the pixels[] array once, because we're only
   // manipulating pixels[] inside draw(), not drawing shapes.
@@ -22,10 +26,10 @@ function draw() {
   for (let x = 0; x < img.width; x++) {
     for (let y = 0; y < img.height; y++) {
       // Calculate the 1D location from a 2D grid
-      let loc = x + y * img.width;
+      let loc = 4 * (x + y * img.width);
       // Get the R,G,B values from image
       let r, g, b;
-      r = red(img.pixels[loc]);
+      r = img.pixels[loc];
       //g = green(img->pixels[loc]);
       //b = blue(img->pixels[loc]);
       // Calculate an amount to change brightness based on proximity to the mouse
@@ -41,8 +45,11 @@ function draw() {
       //b = constrain(b, 0, 255);
       // Make a new color and set pixel in the window
       //color c = color(r, g, b);
-      let c = color(r);
-      pixels[y * width + x] = c;
+      let i = 4 * (y * width + x);
+      pixels[i] = r;
+      pixels[i + 1] = r;
+      pixels[i + 2] = r;
+      pixels[i + 3] = 255;
     }
   }
   updatePixels();

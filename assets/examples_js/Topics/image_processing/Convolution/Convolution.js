@@ -68,10 +68,15 @@ let effect_names = [
   "Emboss"
 ];
 
+function preload() {
+  img = loadImage("moon-wide.jpg");
+}
+
 function setup() {
   createCanvas(640, 360);
-  img = loadImage("moon-wide.jpg");
+  pixelDensity(1);
 
+  img.loadPixels();
   noLoop();
 }
 
@@ -98,17 +103,20 @@ function draw() {
   image(img, 0, 0);
 
   // Calculate the small rectangle we will process
-  let xstart = constrain(mouseX - w/2, 0, img.width);
-  let ystart = constrain(mouseY - w/2, 0, img.height);
-  let xend = constrain(mouseX + w/2, 0, img.width);
-  let yend = constrain(mouseY + w/2, 0, img.height);
+  let xstart = constrain(int(mouseX - w/2), 0, img.width);
+  let ystart = constrain(int(mouseY - w/2), 0, img.height);
+  let xend = constrain(int(mouseX + w/2), 0, img.width);
+  let yend = constrain(int(mouseY + w/2), 0, img.height);
   let matrixsize = 3;
   loadPixels();
   for (let x = xstart; x < xend; x++) {
     for (let y = ystart; y < yend; y++ ) {
       let c = convolution(x, y, kernels[effect], matrixsize, img);
-      let loc = x + y*img.width;
-      pixels[loc] = c;
+      let loc = 4 * (x + y*img.width);
+      pixels[loc] = c[0];
+      pixels[loc + 1] = c[1];
+      pixels[loc + 2] = c[2];
+      pixels[loc + 3] = 255;
     }
   }
   updatePixels();
@@ -121,20 +129,20 @@ function convolution(x, y, matrix, matrixsize, img) {
   let rtotal = 0.0;
   let gtotal = 0.0;
   let btotal = 0.0;
-  let offset = matrixsize / 2;
+  let offset = floor(matrixsize / 2);
   for (let i = 0; i < matrixsize; i++){
     for (let j= 0; j < matrixsize; j++){
       let xloc = x+i-offset;
       let yloc = y+j-offset;
       let loc = xloc + img.width*yloc;
-      loc = constrain(loc, 0, img.pixels.length - 1);
-      rtotal += (red(img.pixels[loc]) * matrix[i][j]);
-      gtotal += (green(img.pixels[loc]) * matrix[i][j]);
-      btotal += (blue(img.pixels[loc]) * matrix[i][j]);
+      loc = 4 * constrain(loc, 0, img.width * img.height - 1);
+      rtotal += (img.pixels[loc] * matrix[i][j]);
+      gtotal += (img.pixels[loc + 1] * matrix[i][j]);
+      btotal += (img.pixels[loc + 2] * matrix[i][j]);
     }
   }
   rtotal = constrain(rtotal, 0, 255);
   gtotal = constrain(gtotal, 0, 255);
   btotal = constrain(btotal, 0, 255);
-  return color(rtotal, gtotal, btotal);
+  return [rtotal, gtotal, btotal];
 }

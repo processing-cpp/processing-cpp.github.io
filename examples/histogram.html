@@ -70,34 +70,41 @@
   <div class="content">
     <h1>Histogram</h1>
     <div class="preview-wrap" style="aspect-ratio:640/360;max-width:640px;"><iframe id="sketch-frame" width="640" height="360" style="display:block;border:none;"></iframe></div>
-<script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script></head><body><script>createCanvas(640, 360);
+<script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script></head><body><script>let img;
 
-// Load an image from the data directory
-// Load a different image by modifying the comments
-let img = loadImage("https://processing-cpp.github.io/assets/data/frontier.jpg");
-image(img, 0, 0);
-let hist = new Array(256).fill(0); // 256 zero-initialized entries
-
-// Calculate the histogram
-for (let i = 0; i < img.width; i++) {
-  for (let j = 0; j < img.height; j++) {
-    let bright = int(brightness(img.get(i, j)));
-    hist[bright]++;
-  }
+function preload() {
+  // Load an image from the data directory
+  // Load a different image by modifying the comments
+  img = loadImage("https://processing-cpp.github.io/assets/data/frontier.jpg");
 }
 
-// Find the largest value in the histogram
-let histMax = Math.max(...hist);
+function setup() {
+  createCanvas(640, 360);
 
-stroke(255);
-// Draw half of the histogram (skip every second value)
-for (let i = 0; i < img.width; i += 2) {
-  // Map i (from 0..img.width) to a location in the histogram (0..255)
-  let which = int(map(i, 0, img.width, 0, 255));
-  // Convert the histogram value to a location between
-  // the bottom and the top of the picture
-  let y = int(map(hist[which], 0, histMax, img.height, 0));
-  line(i, img.height, i, y);
+  image(img, 0, 0);
+  let hist = new Array(256).fill(0); // 256 zero-initialized entries
+
+  // Calculate the histogram
+  for (let i = 0; i < img.width; i++) {
+    for (let j = 0; j < img.height; j++) {
+      let bright = int(brightness(img.get(i, j)));
+      hist[bright]++;
+    }
+  }
+
+  // Find the largest value in the histogram
+  let histMax = Math.max(...hist);
+
+  stroke(255);
+  // Draw half of the histogram (skip every second value)
+  for (let i = 0; i < img.width; i += 2) {
+    // Map i (from 0..img.width) to a location in the histogram (0..255)
+    let which = int(map(i, 0, img.width, 0, 255));
+    // Convert the histogram value to a location between
+    // the bottom and the top of the picture
+    let y = int(map(hist[which], 0, histMax, img.height, 0));
+    line(i, img.height, i, y);
+  }
 }<\/script></body></html>`);doc.close();})();</script>
     <div class="syntax-block">/**
  * Histogram.
