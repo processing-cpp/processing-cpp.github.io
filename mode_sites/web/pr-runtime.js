@@ -217,19 +217,21 @@
       if (msg && opts.onError) opts.onError(msg);
     }
     // call an export; a trap (a panic, a Lua error that ends the sketch) stops it with what it printed
+    // the mouse or a key can come while the program is still loading: nothing to call yet
     function call(name, ...a) {
-      if (stopped) return;
+      if (stopped || !ex) return;
       try { return ex[name](...a); }
       catch (e) { fail(e); }
     }
 
     // ── input ────────────────────────────────────────────────────────────
-    let mouseX = 0, mouseY = 0, pressed = 0, focused = 1;
+    let mouseX = 0, mouseY = 0, pressed = 0, focused = 1, lastMouse = null;
     const KEYS = { ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39, Shift: 16, Control: 17, Alt: 18,
                    Meta: 157, Enter: 10, Backspace: 8, Tab: 9, Escape: 27, Delete: 127, Home: 36, End: 35,
                    PageUp: 33, PageDown: 34, Insert: 155 };
     function sendInput() { call('pr_input', mouseX, mouseY, pressed, performance.now() - t0, focused); }
     function pos(e) {
+      lastMouse = e;
       const r = canvas.getBoundingClientRect();
       mouseX = (e.clientX - r.left) * canvas.width / (r.width || 1);
       mouseY = (e.clientY - r.top) * canvas.height / (r.height || 1);
@@ -307,6 +309,7 @@
       if (stopped) return;
       // setup() ran inside main; the first frame shows what it drew
       blit();
+      if (lastMouse) pos(lastMouse);   // measured again now the canvas has the sketch's size
       if (opts.onRunning) opts.onRunning();
       raf = requestAnimationFrame(frame);
     }
