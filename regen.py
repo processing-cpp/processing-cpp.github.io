@@ -267,7 +267,7 @@ def make_iframe(js_code, w, h):
     js_code = fix_asset_paths(js_code)
     safe = js_code.replace('</script>', '<\\/script>').replace('`','\\`')
     return f'''<div class="preview-wrap" style="aspect-ratio:{w}/{h};max-width:{w}px;"><iframe id="sketch-frame" width="{w}" height="{h}" style="display:block;border:none;"></iframe></div>
-<script>(function(){{const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{{margin:0;padding:0;}}body{{overflow:hidden;}}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\\/script></head><body><script>{safe}<\\/script></body></html>`);doc.close();}})();</script>'''
+<script>(function(){{const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{{margin:0;padding:0;}}body{{overflow:hidden;}}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\\/script><script src="../assets/p5-frame-rate.js"><\\/script></head><body><script>{safe}<\\/script></body></html>`);doc.close();}})();</script>'''
 
 out_dir = "/home/pep/Projects/processing-cpp.github.io/examples"
 for fname in os.listdir(out_dir):
@@ -496,7 +496,7 @@ def make_preview_iframe(js_code, canvas_id, size):
         f"const doc=iframe.contentDocument||iframe.contentWindow.document;"
         f"doc.open();"
         f'doc.write(`<!DOCTYPE html><html><head><style>*{{margin:0;padding:0;}}body{{overflow:hidden;}}</style>'
-        f'<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\\/script></head>'
+        f'<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\\/script><script src="/assets/p5-frame-rate.js"><\\/script></head>'
         f"<body><script>{safe}<\\/script></body></html>`);"
         f"doc.close();"
         f"}})();</script>"
