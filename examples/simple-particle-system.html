@@ -50,7 +50,8 @@
       .content { padding: 2rem 1.25rem; }
       .preview-wrap { max-width: 100%; }
       pre { font-size: 12px; }
-    }</style>
+    }
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }</style>
 </head>
 <body>
 <nav id="site-nav">
@@ -155,6 +156,7 @@ function draw() {
   ps.addParticle();
   ps.run();
 }<\/script></body></html>`);doc.close();})();</script>
+    <h2 class="file-name">Simple_Particle_System.pde</h2>
     <div class="syntax-block">/**
  * Simple Particle System
  * by Daniel Shiffman.
@@ -177,6 +179,80 @@ void draw() {
   ps-&gt;addParticle();
   ps-&gt;run();
 }
+</div>
+    <h2 class="file-name">Particle.pde</h2>
+    <div class="syntax-block">// A simple Particle class
+
+class Particle {
+public:
+  PVector position;
+  PVector velocity;
+  PVector acceleration;
+  float lifespan;
+
+  Particle(PVector l) {
+    acceleration = PVector(0, 0.05);
+    velocity = PVector(random(-1, 1), random(-2, 0));
+    position = l.copy();
+    lifespan = 255.0;
+  }
+
+  void run() {
+    update();
+    display();
+  }
+
+  // Method to update position
+  void update() {
+    velocity.add(acceleration);
+    position.add(velocity);
+    lifespan -= 1.0;
+  }
+
+  // Method to display
+  void display() {
+    stroke(255, lifespan);
+    fill(255, lifespan);
+    ellipse(position.x, position.y, 8, 8);
+  }
+
+  // Is the particle still useful?
+  bool isDead() {
+    if (lifespan &lt; 0.0) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+};
+</div>
+    <h2 class="file-name">Particle_System.pde</h2>
+    <div class="syntax-block">// A class to describe a group of Particles
+// An ArrayList is used to manage the list of Particles
+
+class ParticleSystem {
+public:
+  ArrayList&lt;Particle&gt; particles;
+  PVector origin;
+
+  ParticleSystem(PVector position) {
+    origin = position.copy();
+  }
+
+  void addParticle() {
+    particles.add(new Particle(origin));
+  }
+
+  void run() {
+    for (int i = particles.size()-1; i &gt;= 0; i--) {
+      Particle* p = particles.get(i);
+      p-&gt;run();
+      if (p-&gt;isDead()) {
+        particles.remove(i);
+      }
+    }
+  }
+};
 </div>
   </div>
 </div>

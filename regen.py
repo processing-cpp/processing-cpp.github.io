@@ -11,6 +11,27 @@ def strip_comment(code):
             code = code[end+2:].strip()
     return code
 
+def read_tabs(ex_path, main_file):
+    """The sketch's other .pde files (its extra tabs in the IDE), as (file name, code)."""
+    tabs = []
+    for name in sorted(os.listdir(ex_path)):
+        if name.endswith(".pde") and name != main_file:
+            with open(os.path.join(ex_path, name)) as f:
+                tabs.append((name, f.read()))
+    return tabs
+
+def escape_code(code):
+    return code.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+
+def build_code_blocks(ex):
+    """The sketch's code. A sketch with more than one file shows every file
+    under its name, main file first."""
+    if not ex["tabs"]:
+        return f'<div class="syntax-block">{escape_code(ex["code"])}</div>'
+    return "\n    ".join(
+        f'<h2 class="file-name">{name}</h2>\n    <div class="syntax-block">{escape_code(code)}</div>'
+        for name, code in [(ex["file"], ex["code"])] + ex["tabs"])
+
 def get_canvas_size(js_code):
     m = re.search(r'createCanvas\s*\(\s*(\d+)\s*,\s*(\d+)', js_code)
     if m: return int(m.group(1)), int(m.group(2))
@@ -62,7 +83,9 @@ def scan_section(section_name):
                 "id": section_name + "_" + cat + "_" + example,
                 "name": example.replace("_", " "),
                 "slug": slug,
+                "file": example + ".pde",
                 "code": code,
+                "tabs": read_tabs(ex_path, example + ".pde"),
                 "js": js_code,
                 "w": w,
                 "h": h,
@@ -178,6 +201,10 @@ shared_css = '''* { margin: 0; padding: 0; box-sizing: border-box; }
       pre { font-size: 12px; }
     }'''
 
+# only on the pages of sketches with more than one file
+file_name_css = '''
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }'''
+
 shared_js = '''function copyCode() {
   navigator.clipboard.writeText(document.querySelector('.syntax-block').innerText).then(() => {
     const btn = document.querySelector('.copy-btn');
@@ -214,7 +241,7 @@ for fname in os.listdir(out_dir):
 for section_name, section_data in sections.items():
     for cat, examples in section_data.items():
         for ex in examples:
-            escaped = ex["code"].replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+            css = shared_css + (file_name_css if ex["tabs"] else "")
             has_js = bool(ex["js"].strip())
             preview = make_iframe(ex["js"], ex["w"], ex["h"]) if has_js else ""
             page = f'''<!DOCTYPE html>
@@ -223,7 +250,7 @@ for section_name, section_data in sections.items():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{ex["name"]} - C++ Mode Examples</title>
-  <style>{shared_css}</style>
+  <style>{css}</style>
 </head>
 <body>
 <nav id="site-nav">
@@ -243,7 +270,7 @@ for section_name, section_data in sections.items():
   <div class="content">
     <h1>{ex["name"]}</h1>
     {preview}
-    <div class="syntax-block">{escaped}</div>
+    {build_code_blocks(ex)}
   </div>
 </div>
 <footer>

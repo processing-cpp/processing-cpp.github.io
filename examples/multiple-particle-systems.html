@@ -50,7 +50,8 @@
       .content { padding: 2rem 1.25rem; }
       .preview-wrap { max-width: 100%; }
       pre { font-size: 12px; }
-    }</style>
+    }
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }</style>
 </head>
 <body>
 <nav id="site-nav">
@@ -211,6 +212,7 @@ function draw() {
 function mousePressed() {
   systems.push(new ParticleSystem(1, createVector(mouseX, mouseY)));
 }<\/script></body></html>`);doc.close();})();</script>
+    <h2 class="file-name">Multiple_Particle_Systems.pde</h2>
     <div class="syntax-block">/**
  * Multiple Particle Systems
  * by Daniel Shiffman.
@@ -245,6 +247,130 @@ void draw() {
 void mousePressed() {
   systems.add(new ParticleSystem(1, PVector(mouseX, mouseY)));
 }
+</div>
+    <h2 class="file-name">Crazy_Particle.pde</h2>
+    <div class="syntax-block">// A subclass of Particle
+
+class CrazyParticle : public Particle {
+public:
+  float theta;
+
+  CrazyParticle(PVector l)
+    : Particle(l) {
+    theta = 0.0;
+  }
+
+  // This update() method overrides the parent class update() method
+  void update() override {
+    Particle::update();
+    // Increment rotation based on horizontal velocity
+    float theta_vel = (velocity.x * velocity.mag()) / 10.0f;
+    theta += theta_vel;
+  }
+
+  // This display() method overrides the parent class display() method
+  void display() override {
+    // Render the ellipse just like in a regular particle
+    Particle::display();
+    // Then add a rotating line
+    pushMatrix();
+    translate(position.x, position.y);
+    rotate(theta);
+    stroke(255, lifespan);
+    line(0, 0, 25, 0);
+    popMatrix();
+  }
+};
+</div>
+    <h2 class="file-name">Particle.pde</h2>
+    <div class="syntax-block">class Particle {
+public:
+  PVector position;
+  PVector velocity;
+  PVector acceleration;
+  float lifespan;
+
+  Particle(PVector l) {
+    acceleration = PVector(0, 0.05);
+    velocity = PVector(random(-1, 1), random(-2, 0));
+    position = l.copy();
+    lifespan = 255.0;
+  }
+
+  virtual ~Particle() {}
+
+  void run() {
+    update();
+    display();
+  }
+
+  // Method to update position
+  virtual void update() {
+    velocity.add(acceleration);
+    position.add(velocity);
+    lifespan -= 2.0;
+  }
+
+  // Method to display
+  virtual void display() {
+    stroke(255, lifespan);
+    fill(255, lifespan);
+    ellipse(position.x, position.y, 8, 8);
+  }
+
+  // Is the particle still useful?
+  bool isDead() {
+    return (lifespan &lt; 0.0);
+  }
+};
+</div>
+    <h2 class="file-name">Particle_System.pde</h2>
+    <div class="syntax-block">// An ArrayList is used to manage the list of Particles
+
+class ParticleSystem {
+public:
+  ArrayList&lt;Particle&gt; particles;   // pointer-storage since Particle is not IsJavaValueType
+  PVector origin;
+
+  ParticleSystem(int num, PVector v) {
+    origin = v.copy();
+    for (int i = 0; i &lt; num; i++) {
+      particles.add(new Particle(origin));
+    }
+  }
+
+  void run() {
+    // Cycle through the ArrayList backwards, because we are deleting while iterating
+    for (int i = particles.size()-1; i &gt;= 0; i--) {
+      Particle* p = particles.get(i);
+      p-&gt;run();
+      if (p-&gt;isDead()) {
+        particles.remove(i);
+      }
+    }
+  }
+
+  void addParticle() {
+    Particle* p;
+    // Add either a Particle or CrazyParticle to the system
+    if (int(random(0, 2)) == 0) {
+      p = new Particle(origin);
+    }
+    else {
+      p = new CrazyParticle(origin);
+    }
+    particles.add(p);
+  }
+
+  void addParticle(Particle* p) {
+    particles.add(p);
+  }
+
+  // A method to test if the particle system still has particles
+  bool dead() {
+    return particles.isEmpty();
+  }
+};
 </div>
   </div>
 </div>

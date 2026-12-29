@@ -50,7 +50,8 @@
       .content { padding: 2rem 1.25rem; }
       .preview-wrap { max-width: 100%; }
       pre { font-size: 12px; }
-    }</style>
+    }
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }</style>
 </head>
 <body>
 <nav id="site-nav">
@@ -243,6 +244,7 @@ function draw() {
 function mousePressed() {
   flock.addBoid(new Boid(mouseX, mouseY));
 }<\/script></body></html>`);doc.close();})();</script>
+    <h2 class="file-name">Flocking.pde</h2>
     <div class="syntax-block">Flock* flock;
 
 void setup() {
@@ -261,6 +263,170 @@ void draw() {
 void mousePressed() {
   flock-&gt;addBoid(new Boid(mouseX, mouseY));
 }
+</div>
+    <h2 class="file-name">Boid.pde</h2>
+    <div class="syntax-block">class Boid {
+public:
+  PVector position;
+  PVector velocity;
+  PVector acceleration;
+  float r;
+  float maxforce;
+  float maxspeed;
+
+  Boid(float x, float y) {
+    acceleration = PVector(0, 0);
+    float angle = random(TWO_PI);
+    velocity = PVector(cos(angle), sin(angle));
+    position = PVector(x, y);
+    r = 2.0;
+    maxspeed = 2;
+    maxforce = 0.03;
+  }
+
+  void run(ArrayList&lt;Boid&gt;&amp; boids) {
+    flock(boids);
+    update();
+    borders();
+    render();
+  }
+
+  void applyForce(PVector force) {
+    acceleration.add(force);
+  }
+
+  void flock(ArrayList&lt;Boid&gt;&amp; boids) {
+    PVector sep = separate(boids);
+    PVector ali = align(boids);
+    PVector coh = cohesion(boids);
+    sep.mult(1.5);
+    ali.mult(1.0);
+    coh.mult(1.0);
+    applyForce(sep);
+    applyForce(ali);
+    applyForce(coh);
+  }
+
+  void update() {
+    velocity.add(acceleration);
+    velocity.limit(maxspeed);
+    position.add(velocity);
+    acceleration.mult(0);
+  }
+
+  PVector seek(PVector target) {
+    PVector desired = PVector::sub(target, position);
+    desired.normalize();
+    desired.mult(maxspeed);
+    PVector steer = PVector::sub(desired, velocity);
+    steer.limit(maxforce);
+    return steer;
+  }
+
+  void render() {
+    float theta = velocity.heading() + radians(90);
+    fill(200, 100);
+    stroke(255);
+    pushMatrix();
+    translate(position.x, position.y);
+    rotate(theta);
+    beginShape(TRIANGLES);
+    vertex(0, -r*2);
+    vertex(-r, r*2);
+    vertex(r, r*2);
+    endShape();
+    popMatrix();
+  }
+
+  void borders() {
+    if (position.x &lt; -r) position.x = width + r;
+    if (position.y &lt; -r) position.y = height + r;
+    if (position.x &gt; width + r) position.x = -r;
+    if (position.y &gt; height + r) position.y = -r;
+  }
+
+  PVector separate(ArrayList&lt;Boid&gt;&amp; boids) {
+    float desiredseparation = 25.0f;
+    PVector steer(0, 0, 0);
+    int count = 0;
+    for (Boid* other : boids) {
+      float d = PVector::dist(position, other-&gt;position);
+      if ((d &gt; 0) &amp;&amp; (d &lt; desiredseparation)) {
+        PVector diff = PVector::sub(position, other-&gt;position);
+        diff.normalize();
+        diff.div(d);
+        steer.add(diff);
+        count++;
+      }
+    }
+    if (count &gt; 0) steer.div((float)count);
+    if (steer.mag() &gt; 0) {
+      steer.normalize();
+      steer.mult(maxspeed);
+      steer.sub(velocity);
+      steer.limit(maxforce);
+    }
+    return steer;
+  }
+
+  PVector align(ArrayList&lt;Boid&gt;&amp; boids) {
+    float neighbordist = 50;
+    PVector sum(0, 0);
+    int count = 0;
+    for (Boid* other : boids) {
+      float d = PVector::dist(position, other-&gt;position);
+      if ((d &gt; 0) &amp;&amp; (d &lt; neighbordist)) {
+        sum.add(other-&gt;velocity);
+        count++;
+      }
+    }
+    if (count &gt; 0) {
+      sum.div((float)count);
+      sum.normalize();
+      sum.mult(maxspeed);
+      PVector steer = PVector::sub(sum, velocity);
+      steer.limit(maxforce);
+      return steer;
+    }
+    return PVector(0, 0);
+  }
+
+  PVector cohesion(ArrayList&lt;Boid&gt;&amp; boids) {
+    float neighbordist = 50;
+    PVector sum(0, 0);
+    int count = 0;
+    for (Boid* other : boids) {
+      float d = PVector::dist(position, other-&gt;position);
+      if ((d &gt; 0) &amp;&amp; (d &lt; neighbordist)) {
+        sum.add(other-&gt;position);
+        count++;
+      }
+    }
+    if (count &gt; 0) {
+      sum.div(count);
+      return seek(sum);
+    }
+    return PVector(0, 0);
+  }
+};
+</div>
+    <h2 class="file-name">Flock.pde</h2>
+    <div class="syntax-block">class Flock {
+public:
+  ArrayList&lt;Boid&gt; boids;
+
+  Flock() {}
+
+  void run() {
+    for (Boid* b : boids) {
+      b-&gt;run(boids);
+    }
+  }
+
+  void addBoid(Boid* b) {
+    boids.add(b);
+  }
+};
 </div>
   </div>
 </div>

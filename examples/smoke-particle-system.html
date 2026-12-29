@@ -50,7 +50,8 @@
       .content { padding: 2rem 1.25rem; }
       .preview-wrap { max-width: 100%; }
       pre { font-size: 12px; }
-    }</style>
+    }
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }</style>
 </head>
 <body>
 <nav id="site-nav">
@@ -207,6 +208,7 @@ function drawVector(v, loc, scayl) {
   line(len, 0, len - arrowsize, -arrowsize / 2);
   pop();
 }<\/script></body></html>`);doc.close();})();</script>
+    <h2 class="file-name">Smoke_Particle_System.pde</h2>
     <div class="syntax-block">/**
  * Smoke Particle System
  * by Daniel Shiffman.
@@ -256,6 +258,107 @@ void drawVector(PVector v, PVector loc, float scayl) {
   line(len, 0, len-arrowsize, -arrowsize/2);
   popMatrix();
 }
+</div>
+    <h2 class="file-name">Particle.pde</h2>
+    <div class="syntax-block">// A simple Particle class, renders the particle as an image
+
+class Particle {
+public:
+  PVector loc;
+  PVector vel;
+  PVector acc;
+  float lifespan;
+  PImage* img;
+
+  Particle(PVector l, PImage* img_) {
+    acc = PVector(0, 0);
+    float vx = randomGaussian()*0.3;
+    float vy = randomGaussian()*0.3 - 1.0;
+    vel = PVector(vx, vy);
+    loc = l.copy();
+    lifespan = 100.0;
+    img = img_;
+  }
+
+  void run() {
+    update();
+    render();
+  }
+
+  // Method to apply a force vector to the Particle object
+  // Note we are ignoring "mass" here
+  void applyForce(PVector f) {
+    acc.add(f);
+  }
+
+  // Method to update position
+  void update() {
+    vel.add(acc);
+    loc.add(vel);
+    lifespan -= 2.5;
+    acc.mult(0); // clear Acceleration
+  }
+
+  // Method to display
+  void render() {
+    imageMode(CENTER);
+    tint(255, lifespan);
+    image(img, loc.x, loc.y);
+    // Drawing a circle instead
+    // fill(255, lifespan);
+    // noStroke();
+    // ellipse(loc.x, loc.y, img-&gt;width, img-&gt;height);
+  }
+
+  // Is the particle still useful?
+  bool isDead() {
+    if (lifespan &lt;= 0.0) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+};
+</div>
+    <h2 class="file-name">Particle_System.pde</h2>
+    <div class="syntax-block">// A class to describe a group of Particles
+// An ArrayList is used to manage the list of Particles
+
+class ParticleSystem {
+public:
+  ArrayList&lt;Particle&gt; particles;   // pointer-storage
+  PVector origin;
+  PImage* img;
+
+  ParticleSystem(int num, PVector v, PImage* img_) {
+    origin = v.copy();
+    img = img_;
+    for (int i = 0; i &lt; num; i++) {
+      particles.add(new Particle(origin, img));
+    }
+  }
+
+  void run() {
+    for (int i = particles.size()-1; i &gt;= 0; i--) {
+      Particle* p = particles.get(i);
+      p-&gt;run();
+      if (p-&gt;isDead()) {
+        particles.remove(i);
+      }
+    }
+  }
+
+  // Method to add a force vector to all particles currently in the system
+  void applyForce(PVector dir) {
+    for (Particle* p : particles) {
+      p-&gt;applyForce(dir);
+    }
+  }
+
+  void addParticle() {
+    particles.add(new Particle(origin, img));
+  }
+};
 </div>
   </div>
 </div>

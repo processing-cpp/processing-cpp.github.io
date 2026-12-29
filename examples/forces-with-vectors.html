@@ -50,7 +50,8 @@
       .content { padding: 2rem 1.25rem; }
       .preview-wrap { max-width: 100%; }
       pre { font-size: 12px; }
-    }</style>
+    }
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }</style>
 </head>
 <body>
 <nav id="site-nav">
@@ -213,6 +214,7 @@ function draw() {
 function mousePressed() {
   reset();
 }<\/script></body></html>`);doc.close();})();</script>
+    <h2 class="file-name">Forces_With_Vectors.pde</h2>
     <div class="syntax-block">/**
  * Forces (Gravity and Fluid Resistance) with Vectors
  * by Daniel Shiffman.
@@ -273,6 +275,107 @@ void reset() {
     movers[i] = new Mover(random(0.5, 3), 40+i*70, 0);
   }
 }
+</div>
+    <h2 class="file-name">Liquid.pde</h2>
+    <div class="syntax-block">class Liquid {
+public:
+  // Liquid is a rectangle
+  float x, y, w, h;
+  // Coefficient of drag
+  float c;
+
+  Liquid(float x_, float y_, float w_, float h_, float c_) {
+    x = x_;
+    y = y_;
+    w = w_;
+    h = h_;
+    c = c_;
+  }
+
+  // Is the Mover in the Liquid?
+  bool contains(Mover* m) {
+    PVector&amp; l = m-&gt;position;
+    if (l.x &gt; x &amp;&amp; l.x &lt; x + w &amp;&amp; l.y &gt; y &amp;&amp; l.y &lt; y + h) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  // Calculate drag force
+  PVector drag(Mover* m) {
+    // Magnitude is coefficient * speed squared
+    float speed = m-&gt;velocity.mag();
+    float dragMagnitude = c * speed * speed;
+
+    // Direction is inverse of velocity
+    PVector drag = m-&gt;velocity.copy();
+    drag.mult(-1);
+
+    // Scale according to magnitude
+    drag.setMag(dragMagnitude);
+    return drag;
+  }
+
+  void display() {
+    noStroke();
+    fill(127);
+    rect(x, y, w, h);
+  }
+};
+</div>
+    <h2 class="file-name">Mover.pde</h2>
+    <div class="syntax-block">class Mover {
+public:
+  // position, velocity, and acceleration
+  PVector position;
+  PVector velocity;
+  PVector acceleration;
+
+  // Mass is tied to size
+  float mass;
+
+  Mover(float m, float x, float y) {
+    mass = m;
+    position = PVector(x, y);
+    velocity = PVector(0, 0);
+    acceleration = PVector(0, 0);
+  }
+
+  // Newton's 2nd law: F = M * A
+  // or A = F / M
+  void applyForce(PVector force) {
+    // Divide by mass
+    PVector f = PVector::div(force, mass);
+    // Accumulate all forces in acceleration
+    acceleration.add(f);
+  }
+
+  void update() {
+    // Velocity changes according to acceleration
+    velocity.add(acceleration);
+    // position changes by velocity
+    position.add(velocity);
+    // We must clear acceleration each frame
+    acceleration.mult(0);
+  }
+
+  // Draw Mover
+  void display() {
+    stroke(255);
+    strokeWeight(2);
+    fill(255, 200);
+    ellipse(position.x, position.y, mass*16, mass*16);
+  }
+
+  // Bounce off bottom of window
+  void checkEdges() {
+    if (position.y &gt; height) {
+      velocity.y *= -0.9;  // A little dampening when hitting the bottom
+      position.y = height;
+    }
+  }
+};
 </div>
   </div>
 </div>
