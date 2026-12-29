@@ -224,6 +224,8 @@ function switchTab(name, el) {
   document.querySelectorAll('.platform-section').forEach(s => s.classList.remove('active'));
   el.classList.add('active');
   document.getElementById('tab-' + name).classList.add('active');
+  // code boxes set up while their tab was hidden stay blank until refreshed
+  document.querySelectorAll('#tab-' + name + ' .CodeMirror').forEach(c => c.CodeMirror.refresh());
 }
 </script>
 <script src="../assets/nav.js"></script>
