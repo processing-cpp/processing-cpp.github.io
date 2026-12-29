@@ -137,7 +137,7 @@ function setStatus(msg, cls) {
 
 function makeIframeHTML(jsUrl, wasmB64, dataB64) {
   return `<!DOCTYPE html><html><head>
-<style>*{margin:0;padding:0;overflow:hidden}body{background:#000}canvas{display:block}</style>
+<style>*{margin:0;padding:0;overflow:hidden}html,body{height:100%}body{background:#000;display:flex;align-items:center;justify-content:center}canvas{display:block;width:auto !important;height:auto !important;max-width:100%;max-height:100%}</style>
 </head><body><canvas id="canvas"></canvas><script>
 (function(){
   function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}

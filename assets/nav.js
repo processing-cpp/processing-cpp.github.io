@@ -49,7 +49,7 @@
       '@media(max-width:1000px){.mode-bar{gap:.6rem;}.mode-bar .nav-logo:not(.current) .nav-title{display:none;}}' +
       '@media(max-width:600px){#site-nav{padding:0 .75rem !important;}.mode-bar{gap:.4rem;}.mode-bar .nav-title{display:none;}' +
       '#site-nav .hamburger{margin-left:0;padding:4px 6px;}' +
-      '#nav-dark-btn{width:30px;padding:4px 7px !important;overflow:hidden;white-space:nowrap;flex-shrink:0;}' +
+      '#nav-dark-btn{width:28px;padding:4px 0 4px 6px !important;letter-spacing:1em;text-align:left;overflow:hidden;white-space:nowrap;flex-shrink:0;}' +
       '#search-wrap{flex:1 1 0;min-width:0;margin-left:.5rem !important;}#search-input{width:100% !important;min-width:0;box-sizing:border-box;}}';
     document.head.appendChild(ms);
   }
@@ -80,6 +80,7 @@
       ${link('examples', 'Examples')}
       ${link('editor', 'Editor')}
       ${link('about', 'About')}
+      <a href="${prefix}error/index.html" class="nav-errors-side${isActive('error') ? ' active' : ''}">Errors</a>
       <a href="https://discord.gg/Un3DFmrUje" target="_blank" style="color:#5865F2;font-weight:600;">Discord</a>
     `;
   }
@@ -127,6 +128,105 @@
     `;
     document.head.appendChild(style);
   }
+
+  // Every page, from a small phone to a 4K monitor. Goes after the page's own
+  // styles, so it has the last word.
+  if (!document.getElementById('fit-style')) {
+    const fit = document.createElement('style');
+    fit.id = 'fit-style';
+    fit.textContent = `
+      /* long code scrolls in its own box instead of widening the page */
+      .content { min-width: 0; overflow-wrap: break-word; }
+      .content > *, .wn-card, .wn-card-body { min-width: 0; max-width: 100%; }
+      .content pre, .code-block { max-width: 100%; overflow-x: auto; }
+      .content img { max-width: 100%; }
+      .sidebar, .sidebar-outer { overflow-y: auto; }
+      iframe.example-canvas { height: auto; }
+      .nav-errors-side { display: none !important; }
+      #search-results { max-width: calc(100vw - 1.5rem); }
+
+      @media (max-width: 1280px) {
+        .content { padding-left: 2.5rem; padding-right: 2.5rem; }
+        .main { padding: 2.5rem; gap: 2rem; height: auto; max-height: none; }
+      }
+      @media (max-width: 1000px) {
+        .main { flex-direction: column; align-items: stretch; }
+        .main .right { justify-content: center; }
+        .main button[onclick="toggleHeroEditor()"] { display: none; }
+        .scroll-hint { display: none; }
+      }
+      @media (min-width: 560px) { .examples-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      @media (max-width: 768px) {
+        .content { padding: 2rem 1.25rem; }
+        .main { padding: 2rem 1.25rem; }
+        .examples-section { padding: 3rem 1.25rem; }
+        .sidebar, .sidebar-outer { height: calc(100dvh - 60px); }
+        .editor-layout { flex-direction: column; }
+        .editor-pane, .preview-pane { width: 100%; height: 50%; border-right: none; }
+        #search-input { font-size: 16px; }
+      }
+      @media (max-width: 480px) {
+        #nav-errors-link { display: none; }
+        .nav-errors-side { display: block !important; }
+        /* the search box takes the whole bar while it is in use */
+        #search-wrap:focus-within { position: absolute; left: .75rem; right: .75rem; margin: 0 !important; padding: 0; z-index: 2; }
+      }
+      /* a phone on its side: the whole sidebar scrolls, not just its list */
+      @media (max-height: 600px) {
+        .sidebar-outer > * { flex: none !important; overflow: visible !important; }
+      }
+
+      /* big monitors: centered, and larger the more room there is */
+      @media (min-width: 1800px) {
+        .layout > .content { margin-left: auto; margin-right: auto; }
+        .main { max-width: 1200px; margin: 0 auto; }
+      }
+      @media (min-width: 2200px) { body { --fit: 1.25; } }
+      @media (min-width: 3000px) { body { --fit: 1.6; } }
+      @media (min-width: 3600px) { body { --fit: 2; } }
+      @media (min-width: 2200px) {
+        body { zoom: var(--fit); }
+        .layout { min-height: calc(100vh / var(--fit) - 60px); }
+        .sidebar, .sidebar-outer { height: calc(100vh / var(--fit) - 60px); }
+        /* CodeMirror measures itself wrong inside a zoomed page, so it gets bigger text instead */
+        .CodeMirror { zoom: calc(1 / var(--fit)); font-size: calc(var(--code, 16px) * var(--fit)) !important; }
+        .cm-static-wrap .CodeMirror, .editor-pane .CodeMirror, #hero-cm-wrap .CodeMirror { --code: 13px; }
+      }
+    `;
+    // the editor fills the window, so its body is as tall as the window
+    if (document.querySelector('.editor-layout')) {
+      fit.textContent += '@media (min-width: 2200px) { body { height: calc(100vh / var(--fit)) !important; } .layout { min-height: 0; } .sidebar-outer { height: auto; } }' +
+        '@media (max-width: 768px) { body { height: 100dvh !important; } .sidebar-outer { height: calc(100dvh - 60px); } footer { display: none; } }';
+    }
+    document.head.appendChild(fit);
+    // an editor made before this has to measure its text again
+    document.querySelectorAll('.CodeMirror').forEach(el => el.CodeMirror.refresh());
+  }
+
+  // A sketch preview keeps its own size and is scaled down where it doesn't fit
+  const preview = document.getElementById('sketch-frame');
+  if (preview) {
+    const wrap = preview.parentElement;
+    wrap.style.position = 'relative';
+    wrap.style.width = '100%';
+    preview.style.position = 'absolute';
+    preview.style.maxWidth = 'none';
+    preview.style.transformOrigin = '0 0';
+    const scale = function () {
+      preview.style.transform = 'scale(' + Math.min(1, wrap.clientWidth / preview.width) + ')';
+    };
+    scale();
+    new ResizeObserver(scale).observe(wrap);
+  }
+
+  // The home page's example cards: the sketch fills its card, however wide that is
+  document.querySelectorAll('iframe.example-canvas').forEach(function (card) {
+    const doc = card.contentDocument;
+    if (!doc || !doc.head) return;
+    const st = doc.createElement('style');
+    st.textContent = 'canvas { width:100vw !important; height:100vh !important; }';
+    doc.head.appendChild(st);
+  });
 
   if (!document.getElementById('search-wrap')) {
     const s = document.createElement('script');
@@ -263,6 +363,21 @@
         body.dark-mode .hero-link:hover { border-color:#cdd6f4 !important; color:#cdd6f4 !important; }
         body.dark-mode .hero-btn-download { background:#e8b400 !important; color:#111 !important; }
         body.dark-mode .hero-btn-editor { background:#4b9cd3 !important; color:#fff !important; }
+        /* boxes and text that have a light color of their own */
+        body.dark-mode code, body.dark-mode pre, body.dark-mode strong, body.dark-mode .hamburger,
+        body.dark-mode .code-block, body.dark-mode .platform-tab.active, body.dark-mode .platform-tab:hover { color:#cdd6f4 !important; }
+        body.dark-mode .CodeMirror, body.dark-mode .cm-static-wrap { background:#181825 !important; }
+        body.dark-mode .wn-grid, body.dark-mode .lib-grid, body.dark-mode .err-list, body.dark-mode .err-list-item { background:#313244 !important; border-color:#313244 !important; }
+        body.dark-mode .wn-card, body.dark-mode .lib-card, body.dark-mode .err-list-item, body.dark-mode .mode-callout, body.dark-mode .processing-callout { background:#1e1e2e !important; border-color:#313244 !important; }
+        body.dark-mode .wn-card-title, body.dark-mode .wn-card-body, body.dark-mode .lib-card p { color:#cdd6f4 !important; }
+        body.dark-mode .err-sidebar a:hover, body.dark-mode .err-sidebar a.active, body.dark-mode .err-list-item:hover { background:#313244 !important; }
+        body.dark-mode .err-sidebar-title, body.dark-mode .err-sidebar a.active { color:#cdd6f4 !important; }
+        body.dark-mode .dl-btn-primary { color:#111 !important; }
+        body.dark-mode .dl-btn-secondary { background:#313244 !important; border-color:#45475a !important; color:#cdd6f4 !important; }
+        body.dark-mode #search-results, body.dark-mode .sr { background:#1e1e2e !important; border-color:#313244 !important; }
+        body.dark-mode .sr:hover, body.dark-mode .sr:focus { background:#313244 !important; }
+        body.dark-mode .sr-name { color:#cdd6f4; }
+        body.dark-mode .sr-desc { color:#a6adc8; }
       `;
       document.head.appendChild(style);
     }
