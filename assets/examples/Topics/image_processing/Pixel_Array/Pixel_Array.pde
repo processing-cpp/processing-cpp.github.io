@@ -35,7 +35,7 @@ void draw() {
   int sx = int(signal) % img->width;
   int sy = int(signal) / img->width;
 
-  if (_keyPressed) {
+  if (keyPressed) {
     image(img, 0, 0);  // draw the whole image
     point(sx, sy);
     rect(sx - 5, sy - 5, 10, 10);

@@ -28,6 +28,6 @@ b = (signed char)(c / 2);   // Sets b to 32
 //println(b);
 
 text(std::string("The value of variable c is ") + c, 50, 100);
-text(std::string("The value of variable f is ") + std::to_string(f), 50, 150);
-text(std::string("The value of variable i is ") + std::to_string(i), 50, 200);
-text(std::string("The value of variable b is ") + std::to_string((int)b), 50, 250);
+text(std::string("The value of variable f is ") + str(f), 50, 150);
+text(std::string("The value of variable i is ") + str(i), 50, 200);
+text(std::string("The value of variable b is ") + str((int)b), 50, 250);

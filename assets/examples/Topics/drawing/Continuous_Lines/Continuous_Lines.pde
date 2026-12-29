@@ -15,7 +15,7 @@ void setup() {
 }
 
 void draw() {
-    if (_mousePressed) {
+    if (mousePressed) {
         stroke(255);
         line(mouseX, mouseY, mouseX - mouseDX, mouseY - mouseDY);
     }

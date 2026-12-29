@@ -61,7 +61,7 @@ void draw() {
     }
   }
 
-  if (pause && _mousePressed) {
+  if (pause && mousePressed) {
     int xCellOver = (int)map(mouseX, 0, width, 0, width / cellSize);
     int yCellOver = (int)map(mouseY, 0, height, 0, height / cellSize);
 
@@ -76,7 +76,7 @@ void draw() {
       fill(alive);
     }
   }
-  else if (pause && !_mousePressed) {
+  else if (pause && !mousePressed) {
     for (int x = 0; x < width / cellSize; x++) {
       for (int y = 0; y < height / cellSize; y++) {
         cellsBuffer[x][y] = cells[x][y];

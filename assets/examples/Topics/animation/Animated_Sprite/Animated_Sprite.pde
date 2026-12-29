@@ -44,7 +44,7 @@ void setup() {
 void draw() {
     float dx = mouseX - xpos;
     xpos = xpos + dx / drag;
-    if (_mousePressed) {
+    if (mousePressed) {
         background(153, 153, 0);
         animation1->display(xpos - animation1->getWidth() / 2, ypos);
     } else {

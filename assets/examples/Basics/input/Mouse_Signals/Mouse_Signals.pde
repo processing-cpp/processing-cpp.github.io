@@ -30,7 +30,7 @@ void draw() {
     xvals[width - 1] = mouseX; 
     yvals[width - 1] = mouseY;
   
-    if (_mousePressed == true) {
+    if (mousePressed == true) {
         bvals[width - 1] = 0;
     } else {
         bvals[width - 1] = height / 3;

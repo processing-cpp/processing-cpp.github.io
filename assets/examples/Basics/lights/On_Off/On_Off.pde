@@ -14,7 +14,7 @@ void setup() {
 void draw() {
     background(51);
   
-    if (!_mousePressed) {
+    if (!mousePressed) {
         lights();
     }
   

@@ -235,12 +235,11 @@ void mousePressed() {
     if (!table) return;
 
     // Add a new row
-    std::vector&lt;std::string&gt;&amp; row = table-&gt;addRow();
-    TableRow tr(row, table-&gt;columns);
-    tr.setFloat(table-&gt;getColumnIndex("x"),        mouseX);
-    tr.setFloat(table-&gt;getColumnIndex("y"),        mouseY);
-    tr.setFloat(table-&gt;getColumnIndex("diameter"), random(40, 80));
-    tr.setString(table-&gt;getColumnIndex("name"),    "Blah");
+    TableRow row = table-&gt;addRow();
+    row.setFloat("x", mouseX);
+    row.setFloat("y", mouseY);
+    row.setFloat("diameter", random(40, 80));
+    row.setString("name", "Blah");
 
     // Cap at 10 rows
     if (table-&gt;getRowCount() &gt; 10) {
