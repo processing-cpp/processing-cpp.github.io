@@ -24,13 +24,22 @@ def escape_code(code):
     return code.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
 
 def build_code_blocks(ex):
-    """The sketch's code. A sketch with more than one file shows every file
-    under its name, main file first."""
+    """The sketch's code. A sketch with more than one file gets a tab for each
+    file, main file first, and a button that shows them all at once."""
     if not ex["tabs"]:
         return f'<div class="syntax-block">{escape_code(ex["code"])}</div>'
-    return "\n    ".join(
-        f'<h2 class="file-name">{name}</h2>\n    <div class="syntax-block">{escape_code(code)}</div>'
-        for name, code in [(ex["file"], ex["code"])] + ex["tabs"])
+    files = [(ex["file"], ex["code"])] + ex["tabs"]
+    buttons = "".join(
+        f'<button type="button" class="file-tab" aria-pressed="{"false" if i else "true"}" onclick="showFile({i})">{name}</button>'
+        for i, (name, _) in enumerate(files))
+    panels = "\n    ".join(
+        f'<div class="file-panel{"" if i else " active"}"><h2 class="file-name">{name}</h2>\n    <div class="syntax-block">{escape_code(code)}</div></div>'
+        for i, (name, code) in enumerate(files))
+    return f'''<div class="files">
+    <div class="file-tabs">{buttons}<button type="button" class="file-expand" onclick="toggleAllFiles()">Expand all</button></div>
+    {panels}
+    <script>{files_js}</script>
+    </div><!-- /files -->'''
 
 def get_canvas_size(js_code):
     m = re.search(r'createCanvas\s*\(\s*(\d+)\s*,\s*(\d+)', js_code)
@@ -202,8 +211,35 @@ shared_css = '''* { margin: 0; padding: 0; box-sizing: border-box; }
     }'''
 
 # only on the pages of sketches with more than one file
-file_name_css = '''
-    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }'''
+files_css = '''
+    @media (max-width: 768px) { .files { max-width: calc(100vw - 2.5rem); } }
+    .file-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; border-bottom: 1px solid #e0e0e0; margin-bottom: 0.75rem; }
+    .file-tabs button { background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 0.5rem 0.9rem; font-size: 13px; color: #555; cursor: pointer; }
+    .file-tabs button:hover { color: #111; }
+    .file-tab { font-family: "SF Mono","Fira Code",monospace; }
+    .file-tabs .file-tab[aria-pressed="true"] { color: #111; font-weight: 600; border-bottom-color: #e8b400; }
+    .file-tabs .file-expand { margin-left: auto; font-family: inherit; }
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }
+    .files:not(.expanded) .file-name, .files:not(.expanded) .file-panel:not(.active) { display: none; }
+    body.dark-mode .file-tabs { border-color: #313244; }
+    body.dark-mode .file-tabs button { color: #a6adc8; }
+    body.dark-mode .file-tabs button:hover, body.dark-mode .file-tabs .file-tab[aria-pressed="true"] { color: #cdd6f4; }'''
+
+files_js = '''function updateFiles(expanded, index) {
+  const files = document.querySelector('.files');
+  files.classList.toggle('expanded', expanded);
+  files.querySelectorAll('.file-panel').forEach((p, i) => p.classList.toggle('active', i === index));
+  files.querySelectorAll('.file-tab').forEach((t, i) => t.setAttribute('aria-pressed', !expanded && i === index));
+  files.querySelector('.file-expand').textContent = expanded ? 'Collapse' : 'Expand all';
+  // an editor that was hidden has to measure itself again
+  files.querySelectorAll('.CodeMirror').forEach(el => el.CodeMirror.refresh());
+}
+function showFile(index) { updateFiles(false, index); }
+function toggleAllFiles() {
+  const files = document.querySelector('.files');
+  const active = [...files.querySelectorAll('.file-panel')].findIndex(p => p.classList.contains('active'));
+  updateFiles(!files.classList.contains('expanded'), active);
+}'''
 
 shared_js = '''function copyCode() {
   navigator.clipboard.writeText(document.querySelector('.syntax-block').innerText).then(() => {
@@ -241,7 +277,7 @@ for fname in os.listdir(out_dir):
 for section_name, section_data in sections.items():
     for cat, examples in section_data.items():
         for ex in examples:
-            css = shared_css + (file_name_css if ex["tabs"] else "")
+            css = shared_css + (files_css if ex["tabs"] else "")
             has_js = bool(ex["js"].strip())
             preview = make_iframe(ex["js"], ex["w"], ex["h"]) if has_js else ""
             page = f'''<!DOCTYPE html>

@@ -204,7 +204,7 @@ def swap_code(page, code):
     """The example page with its code block holding the mode's translation."""
     import html as _html
     # a translation is one file, so it takes the place of every file of the C++ sketch
-    page = re.sub(r'<h2 class="file-name">.*?</h2>\n    ', "", page)
+    page = re.sub(r'<div class="files">.*?<!-- /files -->', '<div class="syntax-block"></div>', page, flags=re.S)
     start = page.index('<div class="syntax-block">') + len('<div class="syntax-block">')
     end = page.index("</div>\n  </div>\n</div>", start)
     return page[:start] + _html.escape(code.rstrip("\n") + "\n", quote=False) + page[end:]

@@ -51,7 +51,18 @@
       .preview-wrap { max-width: 100%; }
       pre { font-size: 12px; }
     }
-    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }</style>
+    @media (max-width: 768px) { .files { max-width: calc(100vw - 2.5rem); } }
+    .file-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; border-bottom: 1px solid #e0e0e0; margin-bottom: 0.75rem; }
+    .file-tabs button { background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 0.5rem 0.9rem; font-size: 13px; color: #555; cursor: pointer; }
+    .file-tabs button:hover { color: #111; }
+    .file-tab { font-family: "SF Mono","Fira Code",monospace; }
+    .file-tabs .file-tab[aria-pressed="true"] { color: #111; font-weight: 600; border-bottom-color: #e8b400; }
+    .file-tabs .file-expand { margin-left: auto; font-family: inherit; }
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 14px; font-weight: 600; color: #555; margin: 1.75rem 0 0.5rem; }
+    .files:not(.expanded) .file-name, .files:not(.expanded) .file-panel:not(.active) { display: none; }
+    body.dark-mode .file-tabs { border-color: #313244; }
+    body.dark-mode .file-tabs button { color: #a6adc8; }
+    body.dark-mode .file-tabs button:hover, body.dark-mode .file-tabs .file-tab[aria-pressed="true"] { color: #cdd6f4; }</style>
 </head>
 <body>
 <nav id="site-nav">
@@ -219,7 +230,9 @@ function draw() {
   vertex(ground[0].x1, height);
   endShape(CLOSE);
 }<\/script></body></html>`);doc.close();})();</script>
-    <h2 class="file-name">Reflection2.pde</h2>
+    <div class="files">
+    <div class="file-tabs"><button type="button" class="file-tab" aria-pressed="true" onclick="showFile(0)">Reflection2.pde</button><button type="button" class="file-tab" aria-pressed="false" onclick="showFile(1)">Ground.pde</button><button type="button" class="file-tab" aria-pressed="false" onclick="showFile(2)">Orb.pde</button><button type="button" class="file-expand" onclick="toggleAllFiles()">Expand all</button></div>
+    <div class="file-panel active"><h2 class="file-name">Reflection2.pde</h2>
     <div class="syntax-block">/**
  * Non-orthogonal Collision with Multiple Ground Segments
  * by Ira Greenberg.
@@ -287,8 +300,8 @@ void draw(){
   vertex(ground[0]-&gt;x1, height);
   endShape(CLOSE);
 }
-</div>
-    <h2 class="file-name">Ground.pde</h2>
+</div></div>
+    <div class="file-panel"><h2 class="file-name">Ground.pde</h2>
     <div class="syntax-block">class Ground {
 public:
   float x1, y1, x2, y2;
@@ -309,8 +322,8 @@ public:
     rot = atan2((y2-y1), (x2-x1));
   }
 };
-</div>
-    <h2 class="file-name">Orb.pde</h2>
+</div></div>
+    <div class="file-panel"><h2 class="file-name">Orb.pde</h2>
     <div class="syntax-block">class Orb {
 public:
   // Orb has position and velocity
@@ -390,7 +403,23 @@ public:
     position.y = groundSegment-&gt;y + deltaY;
   }
 };
-</div>
+</div></div>
+    <script>function updateFiles(expanded, index) {
+  const files = document.querySelector('.files');
+  files.classList.toggle('expanded', expanded);
+  files.querySelectorAll('.file-panel').forEach((p, i) => p.classList.toggle('active', i === index));
+  files.querySelectorAll('.file-tab').forEach((t, i) => t.setAttribute('aria-pressed', !expanded && i === index));
+  files.querySelector('.file-expand').textContent = expanded ? 'Collapse' : 'Expand all';
+  // an editor that was hidden has to measure itself again
+  files.querySelectorAll('.CodeMirror').forEach(el => el.CodeMirror.refresh());
+}
+function showFile(index) { updateFiles(false, index); }
+function toggleAllFiles() {
+  const files = document.querySelector('.files');
+  const active = [...files.querySelectorAll('.file-panel')].findIndex(p => p.classList.contains('active'));
+  updateFiles(!files.classList.contains('expanded'), active);
+}</script>
+    </div><!-- /files -->
   </div>
 </div>
 <footer>
