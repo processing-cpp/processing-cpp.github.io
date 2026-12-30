@@ -229,7 +229,7 @@ def read_files(folder, m):
     return [(p.name, p.read_text()) for p in main + [p for p in files if p not in main]]
 
 
-def swap_files(page, files, note=""):
+def swap_files(page, files):
     """The example page of a sketch with several files, holding the mode's files."""
     import html as _html
     tabs = "".join(
@@ -241,7 +241,7 @@ def swap_files(page, files, note=""):
         for i, (name, code) in enumerate(files))
     start = page.index('<div class="files">')
     end = page.index("<script>function updateFiles", start)
-    return (page[:start] + note + f"""<div class="files">
+    return (page[:start] + f"""<div class="files">
     <div class="file-tabs">{tabs}<button type="button" class="file-expand" onclick="toggleAllFiles()">Expand all</button></div>
     {panels}
     """ + page[end:])
@@ -372,7 +372,7 @@ def clone(key, src):
                 text = fix_modes(text, key)
             if len(rel.parts) == 2 and rel.parts[0] == "examples" and rel.name != "index.html":
                 if files_dir.is_dir():
-                    text = swap_files(text, read_files(files_dir, m), PAGES.FILES_NOTE.get(key, ""))
+                    text = swap_files(text, read_files(files_dir, m))
                 else:
                     text = swap_code(text, code_file.read_text())
             out.write_text(text, errors="surrogateescape")

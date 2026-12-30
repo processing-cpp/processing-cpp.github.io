@@ -490,11 +490,6 @@ TEXT = {
     ] for k in KEYS
 }
 
-# goes above the tabs of an example with several files
-FILES_NOTE = {
-    "scheme": '<p>Scheme Mode 0.1.0 runs the first tab only. To run this one, paste the files into a single tab, in this order.</p>\n    ',
-}
-
 # The C++ site's copy for these has no Lua or Rust version
 DROP = {k: ["downloads/cmake-setup.html", "downloads/plugandplay-setup.html", "editor", "error", "assets/errors.yml",
             "assets/logo_sketch.html", "assets/logo_sketch.js", "assets/logo_sketch.wasm",
