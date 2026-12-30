@@ -314,7 +314,7 @@ for section_name, section_data in sections.items():
   <p class="footer-contact">
     <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
-    <a href="https://discord.gg/vShSrPegJT">Discord</a>
+    <a href="https://discord.gg/kARGStXxJf">Discord</a>
   </p>
 </footer>
 <script>{shared_js}</script>
@@ -442,7 +442,7 @@ with open(os.path.join(out_dir,"index.html"),"w") as f:
   <p class="footer-contact">
     <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
-    <a href="https://discord.gg/vShSrPegJT">Discord</a>
+    <a href="https://discord.gg/kARGStXxJf">Discord</a>
   </p>
 </footer>
 <script>{shared_js}</script>

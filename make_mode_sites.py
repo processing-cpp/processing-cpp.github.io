@@ -10,7 +10,7 @@ from pathlib import Path
 
 AUTHOR = "llamasjc"
 GITHUB = f"https://github.com/{AUTHOR}"
-DISCORD = "https://discord.gg/Un3DFmrUje"
+DISCORD = "https://discord.gg/kARGStXxJf"
 EMAIL = "pep84c@gmail.com"
 
 MODES = {

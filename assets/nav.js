@@ -81,7 +81,7 @@
       ${link('editor', 'Editor')}
       ${link('about', 'About')}
       <a href="${prefix}error/index.html" class="nav-errors-side${isActive('error') ? ' active' : ''}">Errors</a>
-      <a href="https://discord.gg/Un3DFmrUje" target="_blank" style="color:#5865F2;font-weight:600;">Discord</a>
+      <a href="https://discord.gg/kARGStXxJf" target="_blank" style="color:#5865F2;font-weight:600;">Discord</a>
     `;
   }
 

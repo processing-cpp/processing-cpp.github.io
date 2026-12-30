@@ -3,7 +3,7 @@ import glob, os
 
 REPO = os.path.dirname(os.path.abspath(__file__))
 
-NEW_FOOTER = '<footer>\n  <p>C++ Mode for Processing</p>\n  <p class="footer-contact">\n    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>\n    <span class="footer-sep">&middot;</span>\n    <a href="https://discord.gg/vShSrPegJT">Discord</a>\n  </p>\n</footer>'
+NEW_FOOTER = '<footer>\n  <p>C++ Mode for Processing</p>\n  <p class="footer-contact">\n    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>\n    <span class="footer-sep">&middot;</span>\n    <a href="https://discord.gg/kARGStXxJf">Discord</a>\n  </p>\n</footer>'
 
 FOOTER_CSS = '\n    .footer-contact { margin-top: 0.4rem; font-size: 12px; }\n    .footer-contact a { color: #aaa; border-bottom: 1px solid transparent; }\n    .footer-contact a:hover { color: #111; border-bottom-color: #111; }\n    .footer-sep { color: #ccc; margin: 0 0.5rem; }'
 
