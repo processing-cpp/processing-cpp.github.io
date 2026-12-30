@@ -84,6 +84,10 @@ let cellsBuffer;
 
 let pause = false;
 
+// what is on the canvas: the cells change ten times a second, so most frames have nothing new
+let drawn = [];
+let settle = 0;
+
 function setup() {
   createCanvas(640, 360);
 
@@ -121,12 +125,23 @@ function draw() {
 
   for (let x = 0; x < cols; x++) {
     for (let y = 0; y < rows; y++) {
+      if (drawn[x * rows + y] !== cells[x][y]) {
+        drawn[x * rows + y] = cells[x][y];
+        settle = 3;  // the soft lines between the cells take a few frames to fill in
+      }
+    }
+  }
+
+  for (let x = 0; x < cols && settle > 0; x++) {
+    for (let y = 0; y < rows; y++) {
       if (cells[x][y] == 1) fill(alive);
       else fill(dead);
 
       rect(x * cellSize, y * cellSize, cellSize, cellSize);
     }
   }
+
+  settle--;
 
   if (millis() - lastRecordedTime > interval) {
     if (!pause) {

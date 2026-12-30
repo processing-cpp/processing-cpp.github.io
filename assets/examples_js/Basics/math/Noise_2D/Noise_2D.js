@@ -1,15 +1,20 @@
 let increment = 0.02;
+let lastDetail;
 
 function setup() {
   createCanvas(640, 360);
+  pixelDensity(1);
 }
 
 function draw() {
+  // the picture only depends on the mouse, so it is worked out again when that moves
+  let detail = map(mouseX, 0, width, 0.1, 0.6);
+  if (detail === lastDetail) return;
+  lastDetail = detail;
+
   loadPixels();
 
   let xoff = 0.0;
-
-  let detail = map(mouseX, 0, width, 0.1, 0.6);
   noiseDetail(8, detail);
 
   for (let x = 0; x < width; x++) {

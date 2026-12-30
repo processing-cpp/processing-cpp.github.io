@@ -87,6 +87,7 @@ function setup() {
 }
 
 function draw() {
+  let mx = mouseX, my = mouseY, px = pixels, w = width;
   for (let x = 0; x < img.width; x++) {
     for (let y = 0; y < img.height; y++) {
       // Calculate the 1D location from a 2D grid
@@ -98,22 +99,22 @@ function draw() {
       //b = blue(img->pixels[loc]);
       // Calculate an amount to change brightness based on proximity to the mouse
       let maxdist = 50; //dist(0,0,width,height);
-      let d = dist(x, y, mouseX, mouseY);
+      let d = Math.sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
       let adjustbrightness = 255 * (maxdist - d) / maxdist;
       r += adjustbrightness;
       //g += adjustbrightness;
       //b += adjustbrightness;
       // Constrain RGB to make sure they are within 0-255 color range
-      r = constrain(r, 0, 255);
+      r = Math.max(0, Math.min(255, r));
       //g = constrain(g, 0, 255);
       //b = constrain(b, 0, 255);
       // Make a new color and set pixel in the window
       //color c = color(r, g, b);
-      let i = 4 * (y * width + x);
-      pixels[i] = r;
-      pixels[i + 1] = r;
-      pixels[i + 2] = r;
-      pixels[i + 3] = 255;
+      let i = 4 * (y * w + x);
+      px[i] = r;
+      px[i + 1] = r;
+      px[i + 2] = r;
+      px[i + 3] = 255;
     }
   }
   updatePixels();
