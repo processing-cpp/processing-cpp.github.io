@@ -70,13 +70,13 @@
   <div class="content">
     <h1>Bouncing Ball</h1>
     <div class="preview-wrap" style="aspect-ratio:640/360;max-width:640px;"><iframe id="sketch-frame" width="640" height="360" style="display:block;border:none;"></iframe></div>
-<script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script><script src="../assets/p5-frame-rate.js"><\/script></head><body><script>let location;
+<script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script><script src="../assets/p5-frame-rate.js"><\/script></head><body><script>let position;
 let velocity;
 let gravity;
 
 function setup() {
   createCanvas(640, 360);
-  location = new p5.Vector(100, 100);
+  position = new p5.Vector(100, 100);
   velocity = new p5.Vector(1.5, 2.1);
   gravity  = new p5.Vector(0, 0.2);
 }
@@ -84,21 +84,21 @@ function setup() {
 function draw() {
   background(0);
 
-  location.add(velocity);
+  position.add(velocity);
   velocity.add(gravity);
 
-  if ((location.x > width) || (location.x < 0)) {
+  if ((position.x > width) || (position.x < 0)) {
     velocity.x = velocity.x * -1;
   }
-  if (location.y > height) {
+  if (position.y > height) {
     velocity.y = velocity.y * -0.95;
-    location.y = height;
+    position.y = height;
   }
 
   stroke(255);
   strokeWeight(2);
   fill(127);
-  ellipse(location.x, location.y, 48, 48);
+  ellipse(position.x, position.y, 48, 48);
 }<\/script></body></html>`);doc.close();})();</script>
     <div class="syntax-block">/**
  * Bouncing Ball with Vectors
@@ -153,7 +153,7 @@ void draw() {
 <footer>
   <p>C++ Mode for Processing</p>
   <p class="footer-contact">
-    <a href="mailto:hello@llamasjc.com">hello@llamasjc.com</a>
+    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
     <a href="https://discord.gg/vShSrPegJT">Discord</a>
   </p>

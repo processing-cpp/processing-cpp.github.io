@@ -21,6 +21,11 @@ function Record(pieces) {
 let records = [];
 let num = 9;
 let startingEntry = 0;
+let lines;
+
+function preload() {
+    lines = loadStrings("https://processing-cpp.github.io/assets/data/cars2.tsv");
+}
 
 function setup() {
     createCanvas(640, 360);
@@ -28,7 +33,6 @@ function setup() {
     noLoop();
     textSize(20);
 
-    let lines = loadStrings("data/cars2.tsv");
     for (let line of lines) {
         let pieces = split(line, '\t');
         if (pieces.length == 9) {

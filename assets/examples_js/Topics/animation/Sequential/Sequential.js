@@ -10,14 +10,16 @@ let numFrames = 12;
 let currentFrame = 0;
 let images = [];
 
+function preload() {
+    for (let i = 0; i < numFrames; i++) {
+        let name = "PT_anim" + nf(i, 4) + ".gif";
+        images.push(loadImage("https://processing-cpp.github.io/assets/data/" + name));
+    }
+}
+
 function setup() {
     createCanvas(640, 360);
     frameRate(24);
-    images = [];
-    for (let i = 0; i < numFrames; i++) {
-        let name = "PT_anim" + nf(i, 4) + ".gif";
-        images.push(loadImage(name));
-    }
 }
 
 function draw() {

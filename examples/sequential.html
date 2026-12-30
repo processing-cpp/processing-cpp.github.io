@@ -74,14 +74,16 @@
 let currentFrame = 0;
 let images = [];
 
+function preload() {
+    for (let i = 0; i < numFrames; i++) {
+        let name = "PT_anim" + nf(i, 4) + ".gif";
+        images.push(loadImage("https://processing-cpp.github.io/assets/data/" + name));
+    }
+}
+
 function setup() {
     createCanvas(640, 360);
     frameRate(24);
-    images = [];
-    for (let i = 0; i < numFrames; i++) {
-        let name = "PT_anim" + nf(i, 4) + ".gif";
-        images.push(loadImage(name));
-    }
 }
 
 function draw() {
@@ -132,7 +134,7 @@ void draw() {
 <footer>
   <p>C++ Mode for Processing</p>
   <p class="footer-contact">
-    <a href="mailto:hello@llamasjc.com">hello@llamasjc.com</a>
+    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
     <a href="https://discord.gg/vShSrPegJT">Discord</a>
   </p>

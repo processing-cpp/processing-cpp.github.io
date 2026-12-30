@@ -9,11 +9,16 @@ let message = "tickle";
 let x, y;      // X and Y coordinates of text
 let hr, vr;    // horizontal and vertical radius of the text
 
+let font;
+
+function preload() {
+  font = loadFont("SourceCodePro-Regular.ttf");
+}
+
 function setup() {
   createCanvas(640, 360);
 
-  // Create the font
-  textFont(createFont("SourceCodePro-Regular.ttf", 36));
+  textFont(font, 36);
   textAlign(CENTER, CENTER);
 
   hr = textWidth(message) / 2;

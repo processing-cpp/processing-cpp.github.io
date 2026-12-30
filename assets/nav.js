@@ -140,6 +140,7 @@
       .content > *, .wn-card, .wn-card-body { min-width: 0; max-width: 100%; }
       .content pre, .code-block { max-width: 100%; overflow-x: auto; }
       .content img { max-width: 100%; }
+      .code-pair > * { min-width: 0; }
       .sidebar, .sidebar-outer { overflow-y: auto; }
       iframe.example-canvas { height: auto; }
       .nav-errors-side { display: none !important; }
@@ -378,6 +379,9 @@
         body.dark-mode .sr:hover, body.dark-mode .sr:focus { background:#313244 !important; }
         body.dark-mode .sr-name { color:#cdd6f4; }
         body.dark-mode .sr-desc { color:#a6adc8; }
+        body.dark-mode .category a.active { background:#313244 !important; color:#cdd6f4 !important; }
+        body.dark-mode .warning-box { background:#2a2618 !important; border-color:#5c5130 !important; color:#cdd6f4 !important; }
+        body.dark-mode a[href*="buymeacoffee"] { color:#111 !important; }
       `;
       document.head.appendChild(style);
     }

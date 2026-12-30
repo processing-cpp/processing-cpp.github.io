@@ -73,24 +73,28 @@
 <script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script><script src="../assets/p5-frame-rate.js"><\/script></head><body><script>let img;
 let imgMask;
 
-function setup() {
-  createCanvas(640, 360);
-
+function preload() {
   img = loadImage("https://processing-cpp.github.io/assets/data/moonwalk.jpg");
   imgMask = loadImage("https://processing-cpp.github.io/assets/data/mask.jpg");
+}
 
+function setup() {
+  createCanvas(640, 360);
+  // p5 masks with the alpha of the mask, Processing with its gray
+  imgMask.loadPixels();
+  for (let i = 0; i < imgMask.pixels.length; i += 4) {
+    imgMask.pixels[i + 3] = imgMask.pixels[i + 2];
+  }
+  imgMask.updatePixels();
+  img.mask(imgMask);
   imageMode(CENTER);
 }
 
 function draw() {
   background(0, 102, 153);
 
-  if (img && imgMask) {
-    img.mask(imgMask);
-
-    image(img, width / 2, height / 2);
-    image(img, mouseX, mouseY);
-  }
+  image(img, width / 2, height / 2);
+  image(img, mouseX, mouseY);
 }<\/script></body></html>`);doc.close();})();</script>
     <div class="syntax-block">/**
  * Alpha Mask. 
@@ -126,7 +130,7 @@ void draw() {
 <footer>
   <p>C++ Mode for Processing</p>
   <p class="footer-contact">
-    <a href="mailto:hello@llamasjc.com">hello@llamasjc.com</a>
+    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
     <a href="https://discord.gg/vShSrPegJT">Discord</a>
   </p>

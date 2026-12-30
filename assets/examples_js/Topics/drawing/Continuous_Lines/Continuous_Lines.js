@@ -2,23 +2,16 @@
  * Continuous Lines.
  *
  * Click and drag the mouse to draw a line.
- * Uses mouseDX/mouseDY for high-frequency input.
  */
-
-let prevX, prevY;
 
 function setup() {
     createCanvas(640, 360);
     background(102);
-    prevX = mouseX;
-    prevY = mouseY;
 }
 
 function draw() {
+    stroke(255);
     if (mouseIsPressed) {
-        stroke(255);
-        line(mouseX, mouseY, mouseX - mouseDX, mouseY - mouseDY);
+        line(mouseX, mouseY, pmouseX, pmouseY);
     }
-    prevX = mouseX;
-    prevY = mouseY;
 }

@@ -57,25 +57,33 @@
     // Always use absolute URL so it works from any page depth
     fetch(SITE + '/assets/search-index.json')
       .then(r => r.json())
-      .then(d => { index = d; });
+      .then(d => { index = d; doSearch(input.value.trim()); })
+      .catch(() => {});
 
+    function html(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
     function highlight(text, q) {
-      return text.replace(new RegExp(`(${esc(q)})`, 'gi'), '<mark>$1</mark>');
+      return text.split(new RegExp(`(${esc(q)})`, 'gi')).map((s, i) => i % 2 ? `<mark>${html(s)}</mark>` : html(s)).join('');
     }
 
     function doSearch(q) {
       if (!index || !q) { results.hidden = true; return; }
       const ql = q.toLowerCase();
-      const hits = index.filter(e =>
-        e.name.toLowerCase().includes(ql) ||
-        e.cat.toLowerCase().includes(ql) ||
-        e.desc.toLowerCase().includes(ql)
-      ).slice(0, 12);
+      // the name itself first, then names that start with it, then the rest
+      const rank = function (e) {
+        const name = e.name.toLowerCase();
+        if (name === ql || name.replace(/\(\)$/, '') === ql) return 0;
+        if (name.startsWith(ql)) return 1;
+        if (name.includes(ql)) return 2;
+        if (e.cat.toLowerCase().includes(ql) || e.desc.toLowerCase().includes(ql)) return 3;
+        return 4;
+      };
+      const hits = index.map(e => [rank(e), e]).filter(h => h[0] < 4)
+        .sort((a, b) => a[0] - b[0]).slice(0, 12).map(h => h[1]);
 
       if (!hits.length) {
-        results.innerHTML = `<div class="sr-empty">No results for "${q}"</div>`;
+        results.innerHTML = `<div class="sr-empty">No results for "${html(q)}"</div>`;
       } else {
         results.innerHTML = hits.map(e => {
           const cat = e.subcat ? `${e.cat} / ${e.subcat}` : e.cat;

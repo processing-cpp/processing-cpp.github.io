@@ -70,22 +70,16 @@
   <div class="content">
     <h1>Continuous Lines</h1>
     <div class="preview-wrap" style="aspect-ratio:640/360;max-width:640px;"><iframe id="sketch-frame" width="640" height="360" style="display:block;border:none;"></iframe></div>
-<script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script><script src="../assets/p5-frame-rate.js"><\/script></head><body><script>let prevX, prevY;
-
-function setup() {
+<script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script><script src="../assets/p5-frame-rate.js"><\/script></head><body><script>function setup() {
     createCanvas(640, 360);
     background(102);
-    prevX = mouseX;
-    prevY = mouseY;
 }
 
 function draw() {
+    stroke(255);
     if (mouseIsPressed) {
-        stroke(255);
-        line(mouseX, mouseY, mouseX - mouseDX, mouseY - mouseDY);
+        line(mouseX, mouseY, pmouseX, pmouseY);
     }
-    prevX = mouseX;
-    prevY = mouseY;
 }<\/script></body></html>`);doc.close();})();</script>
     <div class="syntax-block">/**
  * Continuous Lines.
@@ -117,7 +111,7 @@ void draw() {
 <footer>
   <p>C++ Mode for Processing</p>
   <p class="footer-contact">
-    <a href="mailto:hello@llamasjc.com">hello@llamasjc.com</a>
+    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
     <a href="https://discord.gg/vShSrPegJT">Discord</a>
   </p>

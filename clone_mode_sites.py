@@ -158,13 +158,13 @@ def rebrand(text, m):
         ("cppmode", f"{m['camel'].lower()}mode"),
         ("cpp-logo", f"{m['camel'].lower()}-logo"),
         ("sketch.cpp", f"sketch.{m['ext']}"),
-        ("C++", m["name"]),
         ("#e8b400", m["color"]), ("#E8B400", m["color"]),
         ("#b8860b", m["dark"]), ("#B8860B", m["dark"]),
     ]
     for a, b in reps:
         text = text.replace(a, b)
-    return text
+    # the language, not a variable that ends in C and goes up by one
+    return re.sub(r"(?<!\w)C\+\+", lambda _: m["name"], text)
 
 
 def write_reference(src, dst, ref, m):

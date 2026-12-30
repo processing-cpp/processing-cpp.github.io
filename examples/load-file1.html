@@ -73,12 +73,15 @@
 <script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script><script src="../assets/p5-frame-rate.js"><\/script></head><body><script>let lines;
 let index = 0;
 
+function preload() {
+    lines = loadStrings("https://processing-cpp.github.io/assets/data/positions.txt");
+}
+
 function setup() {
     createCanvas(640, 360);
     background(0);
     stroke(255);
     frameRate(12);
-    lines = loadStrings("data/positions.txt");
 }
 
 function draw() {
@@ -128,7 +131,7 @@ void draw() {
 <footer>
   <p>C++ Mode for Processing</p>
   <p class="footer-contact">
-    <a href="mailto:hello@llamasjc.com">hello@llamasjc.com</a>
+    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
     <a href="https://discord.gg/vShSrPegJT">Discord</a>
   </p>

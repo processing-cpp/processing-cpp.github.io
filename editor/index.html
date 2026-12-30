@@ -198,13 +198,6 @@ window.addEventListener('load', () => {
     document.querySelectorAll('a, button, input, select, [tabindex]').forEach(el => {
       if (!el.closest('.CodeMirror')) el.setAttribute('tabindex', '-1');
     });
-    // Refocus CM textarea if it loses focus to Tab
-    const ta = document.querySelector('.CodeMirror textarea');
-    if (ta) {
-      ta.addEventListener('blur', e => {
-        setTimeout(() => ta.focus(), 0);
-      });
-    }
   }, 300);
   const jsBlob = URL.createObjectURL(new Blob([DEFAULT_JS], {type:'application/javascript'}));
   // We need the data file -- fetch it

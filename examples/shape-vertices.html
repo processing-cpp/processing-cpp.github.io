@@ -71,7 +71,7 @@
     <h1>Shape Vertices</h1>
     <div class="preview-wrap" style="aspect-ratio:640/360;max-width:640px;"><iframe id="sketch-frame" width="640" height="360" style="display:block;border:none;"></iframe></div>
 <script>(function(){const iframe=document.getElementById('sketch-frame');const doc=iframe.contentDocument||iframe.contentWindow.document;doc.open();doc.write(`<!DOCTYPE html><html><head><style>*{margin:0;padding:0;}body{overflow:hidden;}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"><\/script><script src="../assets/p5-frame-rate.js"><\/script></head><body><script>let points = [];
-let frameC = 0;
+let frame = 0;
 
 function setup() {
   createCanvas(640, 360);
@@ -125,10 +125,10 @@ function setup() {
 function draw() {
   background(51);
   for (let p of points) {
-    stroke((frameC + (p.child + 1) * p.j) % 255);
+    stroke((frame + (p.child + 1) * p.j) % 255);
     point(p.x, p.y);
   }
-  frameC++;
+  frame++;
 }<\/script></body></html>`);doc.close();})();</script>
     <div class="syntax-block">/**
  * Shape Vertices. 
@@ -184,7 +184,7 @@ void draw() {
 <footer>
   <p>C++ Mode for Processing</p>
   <p class="footer-contact">
-    <a href="mailto:hello@llamasjc.com">hello@llamasjc.com</a>
+    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
     <a href="https://discord.gg/vShSrPegJT">Discord</a>
   </p>

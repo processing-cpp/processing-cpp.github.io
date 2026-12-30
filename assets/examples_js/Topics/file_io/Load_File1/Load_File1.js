@@ -9,12 +9,15 @@
 let lines;
 let index = 0;
 
+function preload() {
+    lines = loadStrings("https://processing-cpp.github.io/assets/data/positions.txt");
+}
+
 function setup() {
     createCanvas(640, 360);
     background(0);
     stroke(255);
     frameRate(12);
-    lines = loadStrings("data/positions.txt");
 }
 
 function draw() {

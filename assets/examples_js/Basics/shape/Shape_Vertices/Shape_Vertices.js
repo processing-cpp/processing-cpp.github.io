@@ -1,5 +1,5 @@
 let points = [];
-let frameC = 0;
+let frame = 0;
 
 function setup() {
   createCanvas(640, 360);
@@ -53,8 +53,8 @@ function setup() {
 function draw() {
   background(51);
   for (let p of points) {
-    stroke((frameC + (p.child + 1) * p.j) % 255);
+    stroke((frame + (p.child + 1) * p.j) % 255);
     point(p.x, p.y);
   }
-  frameC++;
+  frame++;
 }

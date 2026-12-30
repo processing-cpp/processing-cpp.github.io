@@ -8,13 +8,13 @@
  * to simulate motion using vectors in an object.
  */
 
-let location;
+let position;
 let velocity;
 let gravity;
 
 function setup() {
   createCanvas(640, 360);
-  location = new p5.Vector(100, 100);
+  position = new p5.Vector(100, 100);
   velocity = new p5.Vector(1.5, 2.1);
   gravity  = new p5.Vector(0, 0.2);
 }
@@ -22,19 +22,19 @@ function setup() {
 function draw() {
   background(0);
 
-  location.add(velocity);
+  position.add(velocity);
   velocity.add(gravity);
 
-  if ((location.x > width) || (location.x < 0)) {
+  if ((position.x > width) || (position.x < 0)) {
     velocity.x = velocity.x * -1;
   }
-  if (location.y > height) {
+  if (position.y > height) {
     velocity.y = velocity.y * -0.95;
-    location.y = height;
+    position.y = height;
   }
 
   stroke(255);
   strokeWeight(2);
   fill(127);
-  ellipse(location.x, location.y, 48, 48);
+  ellipse(position.x, position.y, 48, 48);
 }

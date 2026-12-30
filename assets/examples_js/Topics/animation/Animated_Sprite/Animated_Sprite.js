@@ -11,12 +11,16 @@ let xpos;
 let ypos;
 let drag = 30.0;
 
+function preload() {
+    animation1 = new Animation("PT_Shifty_", 38);
+    animation2 = new Animation("PT_Teddy_", 60);
+}
+
 function setup() {
     createCanvas(640, 360);
     background(255, 204, 0);
     frameRate(24);
-    animation1 = new Animation("PT_Shifty_", 38);
-    animation2 = new Animation("PT_Teddy_", 60);
+    xpos = 0;
     ypos = height * 0.25;
 }
 
@@ -39,7 +43,7 @@ class Animation {
         this.frame = 0;
         for (let i = 0; i < count; i++) {
             let filename = prefix + nf(i, 4) + ".gif";
-            this.images.push(loadImage(filename));
+            this.images.push(loadImage("https://processing-cpp.github.io/assets/data/" + filename));
         }
     }
 

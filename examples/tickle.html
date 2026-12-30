@@ -74,11 +74,16 @@
 let x, y;      // X and Y coordinates of text
 let hr, vr;    // horizontal and vertical radius of the text
 
+let font;
+
+function preload() {
+  font = loadFont("https://processing-cpp.github.io/assets/data/SourceCodePro-Regular.ttf");
+}
+
 function setup() {
   createCanvas(640, 360);
 
-  // Create the font
-  textFont(createFont("SourceCodePro-Regular.ttf", 36));
+  textFont(font, 36);
   textAlign(CENTER, CENTER);
 
   hr = textWidth(message) / 2;
@@ -149,7 +154,7 @@ void draw() {
 <footer>
   <p>C++ Mode for Processing</p>
   <p class="footer-contact">
-    <a href="mailto:hello@llamasjc.com">hello@llamasjc.com</a>
+    <a href="mailto:jose@llamasj.com">jose@llamasj.com</a>
     <span class="footer-sep">&middot;</span>
     <a href="https://discord.gg/vShSrPegJT">Discord</a>
   </p>

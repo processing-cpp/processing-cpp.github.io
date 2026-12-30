@@ -4,9 +4,7 @@ function setup() {
 }
 
 function draw() {
-    let fromX = mouseX - mouseDX;
-    let fromY = mouseY - mouseDY;
-    variableEllipse(mouseX, mouseY, fromX, fromY);
+    variableEllipse(mouseX, mouseY, pmouseX, pmouseY);
 }
 
 function variableEllipse(x, y, px, py) {

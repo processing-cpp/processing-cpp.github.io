@@ -51,7 +51,7 @@ function setup() {
   for (let i = 0; i < imgCount; i++) {
     loadStates[i] = false;
 
-    let path = "PT_anim" + nf(i, 4) + ".gif";
+    let path = "https://processing-cpp.github.io/assets/data/PT_anim" + nf(i, 4) + ".gif";
     imgs[i] = loadImage(path, () => {
       loadStates[i] = true;
     });

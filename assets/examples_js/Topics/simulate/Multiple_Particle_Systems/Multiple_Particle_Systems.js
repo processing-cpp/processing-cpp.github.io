@@ -95,10 +95,6 @@ class ParticleSystem {
     this.particles.push(p);
   }
 
-  addParticle(p) {
-    this.particles.push(p);
-  }
-
   // A method to test if the particle system still has particles
   dead() {
     return this.particles.length === 0;

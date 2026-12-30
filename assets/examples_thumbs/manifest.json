@@ -986,8 +986,8 @@
     "slug": "loading-json-data",
     "name": "Loading JSON Data",
     "js_path": "/home/pep/Projects/processing-cpp.github.io/assets/examples_js/Topics/advanced_data/Loading_JSON_Data/Loading_JSON_Data.js",
-    "thumb": "loading-json-data.svg",
-    "placeholder": true
+    "thumb": "loading-json-data.png",
+    "placeholder": false
   },
   {
     "section": "Topics",
@@ -995,8 +995,8 @@
     "slug": "loading-tabular-data",
     "name": "Loading Tabular Data",
     "js_path": "/home/pep/Projects/processing-cpp.github.io/assets/examples_js/Topics/advanced_data/Loading_Tabular_Data/Loading_Tabular_Data.js",
-    "thumb": "loading-tabular-data.svg",
-    "placeholder": true
+    "thumb": "loading-tabular-data.png",
+    "placeholder": false
   },
   {
     "section": "Topics",
@@ -1067,8 +1067,8 @@
     "slug": "load-file1",
     "name": "Load File1",
     "js_path": "/home/pep/Projects/processing-cpp.github.io/assets/examples_js/Topics/file_io/Load_File1/Load_File1.js",
-    "thumb": "load-file1.svg",
-    "placeholder": true
+    "thumb": "load-file1.png",
+    "placeholder": false
   },
   {
     "section": "Topics",
@@ -1076,8 +1076,8 @@
     "slug": "load-file2",
     "name": "Load File2",
     "js_path": "/home/pep/Projects/processing-cpp.github.io/assets/examples_js/Topics/file_io/Load_File2/Load_File2.js",
-    "thumb": "load-file2.svg",
-    "placeholder": true
+    "thumb": "load-file2.png",
+    "placeholder": false
   },
   {
     "section": "Topics",
@@ -1428,6 +1428,24 @@
     "name": "Vector Math",
     "js_path": "/home/pep/Projects/processing-cpp.github.io/assets/examples_js/Topics/vectors/Vector_Math/Vector_Math.js",
     "thumb": "vector-math.png",
+    "placeholder": false
+  },
+  {
+    "section": "Topics",
+    "category": "vectors",
+    "slug": "bouncing-ball",
+    "name": "Bouncing Ball",
+    "js_path": "assets/examples_js/Topics/vectors/Bouncing_Ball/Bouncing_Ball.js",
+    "thumb": "bouncing-ball.png",
+    "placeholder": false
+  },
+  {
+    "section": "Topics",
+    "category": "image_processing",
+    "slug": "histogram",
+    "name": "Histogram",
+    "js_path": "assets/examples_js/Topics/image_processing/Histogram/Histogram.js",
+    "thumb": "histogram.png",
     "placeholder": false
   }
 ]

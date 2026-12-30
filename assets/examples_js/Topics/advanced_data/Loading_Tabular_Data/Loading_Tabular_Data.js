@@ -42,35 +42,22 @@ class Bubble {
 let bubbles = [];
 let table;
 
+function preload() {
+  table = loadTable("https://processing-cpp.github.io/assets/examples/Topics/advanced_data/Loading_Tabular_Data/data/data.csv", "csv", "header");
+}
+
 function loadData() {
-  table = loadTable("data/data.csv", "header");
-
-  if (table === null) {
-    println("Failed to load data.csv");
-    return;
-  }
-
-  bubbles = [];
-  for (let i = 0; i < table.getRowCount(); i++) {
-    let x = table.getNum(i, "x");
-    let y = table.getNum(i, "y");
-    let diameter = table.getNum(i, "diameter");
-    let name = table.getString(i, "name");
-    bubbles.push(new Bubble(x, y, diameter, name));
-  }
-
-  println("Loaded " + bubbles.length + " bubbles");
+  bubbles = table.getRows().map(r => new Bubble(r.getNum("x"), r.getNum("y"), r.getNum("diameter"), r.getString("name")));
 }
 
 function setup() {
-  size(640, 360);
+  createCanvas(640, 360);
   loadData();
 }
 
 function draw() {
   background(255);
-  for (let i = 0; i < bubbles.length; i++) {
-    let b = bubbles[i];
+  for (let b of bubbles) {
     b.display();
     b.rollover(mouseX, mouseY);
   }
@@ -80,8 +67,6 @@ function draw() {
 }
 
 function mousePressed() {
-  if (table === null) return;
-
   let row = table.addRow();
   row.setNum("x", mouseX);
   row.setNum("y", mouseY);
@@ -91,7 +76,5 @@ function mousePressed() {
   if (table.getRowCount() > 10) {
     table.removeRow(0);
   }
-
-  saveTable(table, "data/data.csv");
   loadData();
 }
